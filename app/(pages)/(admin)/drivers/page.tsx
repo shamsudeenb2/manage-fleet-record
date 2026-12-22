@@ -127,24 +127,24 @@ const fmt = (dateStr: string) =>
   new Date(dateStr).toLocaleDateString("en-NG", { day: "2-digit", month: "short", year: "numeric" });
 
 function licensePill(exp?: string | null) {
-  if (!exp) return <span className="text-[#9C9590] text-[10px]">—</span>;
+  if (!exp) return <span className="text-[#526158] text-xs">—</span>;
   const now = Date.now();
   const expMs = new Date(exp).getTime();
   const daysLeft = Math.ceil((expMs - now) / (1000 * 60 * 60 * 24));
   if (daysLeft < 0)
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-900/30 text-red-400 border border-red-700/40">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold uppercase bg-red-900/30 text-red-400 border border-red-700/40">
         ✕ Expired
       </span>
     );
   if (daysLeft <= 30)
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-900/30 text-amber-400 border border-amber-700/40 animate-pulse">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold uppercase bg-amber-900/30 text-amber-400 border border-amber-700/40 animate-pulse">
         ⚠ {daysLeft}d left
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#5C9669]/20 text-emerald-400 border border-[#5C9669]/30">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold uppercase bg-[#5C9669]/20 text-emerald-400 border border-[#5C9669]/30">
       ✓ Valid
     </span>
   );
@@ -165,9 +165,9 @@ function ConfirmDeleteButton({ onConfirm }: { onConfirm: () => Promise<void> }) 
   if (phase === "confirm")
     return (
       <div className="flex items-center gap-1">
-        <span className="text-[10px] text-[#9C9590]">Sure?</span>
+        <span className="text-xs text-[#526158]">Sure?</span>
         <button onClick={go} className="px-2 py-1 rounded text-xs bg-red-900/40 text-red-400 border border-red-700/40 hover:bg-red-900/60 transition-colors">Yes</button>
-        <button onClick={() => setPhase("idle")} className="px-2 py-1 rounded text-xs border border-white/10 text-[#9C9590] hover:text-[#2C2825] transition-colors">No</button>
+        <button onClick={() => setPhase("idle")} className="px-2 py-1 rounded text-xs border border-white/10 text-[#526158] hover:text-[#33443B] transition-colors">No</button>
       </div>
     );
   return <div className="w-4 h-4 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />;
@@ -246,7 +246,7 @@ export default function DriversListPage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]" style={{ fontFamily: "'DM Mono', 'Fira Mono', monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]" >
 
         {/* Alert banner */}
         {(expiredCount > 0 || expiringCount > 0) && (
@@ -256,22 +256,22 @@ export default function DriversListPage() {
               {expiredCount > 0 && `${expiredCount} expired license(s) · `}
               {expiringCount > 0 && `${expiringCount} expiring within 30 days`}
             </span>
-            <button onClick={() => setLicenseFilter("EXPIRED")} className="underline underline-offset-2 hover:text-[#1C1917]">
+            <button onClick={() => setLicenseFilter("EXPIRED")} className="underline underline-offset-2 hover:text-[#17221D]">
               View →
             </button>
           </div>
         )}
 
         {/* ── HEADER ── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur sticky top-0 z-30">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
             <div>
               <h1 className="text-base font-bold tracking-wider">Drivers</h1>
-              <p className="text-xs text-[#9C9590] mt-0.5">{total} registered drivers</p>
+              <p className="text-xs text-[#526158] mt-0.5">{total} registered drivers</p>
             </div>
             <button
               onClick={() => router.push("/drivers/create")}
-              className="px-4 py-2 rounded-lg text-xs bg-[#B8860B] text-[#1C1917] font-bold hover:bg-[#C9960D] transition-colors"
+              className="px-4 py-2 rounded-lg text-xs bg-[#B8860B] text-[#17221D] font-bold hover:bg-[#C9960D] transition-colors"
             >
               + Add Driver
             </button>
@@ -280,23 +280,23 @@ export default function DriversListPage() {
           {/* Filter bar */}
           <div className="max-w-7xl mx-auto px-6 pb-3 flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 max-w-xs">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9C9590] text-xs">🔍</span>
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#526158] text-xs">🔍</span>
               <input
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search name, phone or license…"
-                className="w-full bg-white border border-[#E8E2D9] rounded-lg pl-7 pr-7 py-1.5 text-xs text-[#2C2825] placeholder-[#B0AAA4] focus:outline-none focus:border-[#B8860B]/40"
+                className="w-full bg-white border border-[#DCE5E0] rounded-lg pl-7 pr-7 py-1.5 text-xs text-[#33443B] placeholder-[#526158] focus:outline-none focus:border-[#B8860B]/40"
               />
-              {q && <button onClick={() => setQ("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9C9590] hover:text-[#2C2825]">✕</button>}
+              {q && <button onClick={() => setQ("")} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#526158] hover:text-[#33443B]">✕</button>}
             </div>
 
             {(["ALL", "ASSIGNED", "UNASSIGNED"] as const).map((f) => (
               <button
                 key={f}
                 onClick={() => setAssignFilter(f)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all ${
-                  assignFilter === f ? "bg-[#B8860B] text-[#1C1917]" : "border border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825]"
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
+                  assignFilter === f ? "bg-[#B8860B] text-[#17221D]" : "border border-[#DCE5E0] text-[#526158] hover:text-[#33443B]"
                 }`}
               >
                 {f === "ALL" ? "All" : f === "ASSIGNED" ? `✓ Assigned (${assignedCount})` : `○ No Vehicle (${total - assignedCount})`}
@@ -307,10 +307,10 @@ export default function DriversListPage() {
               <button
                 key={f}
                 onClick={() => setLicenseFilter(f)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${
                   licenseFilter === f
-                    ? f === "EXPIRED" ? "bg-red-700 text-[#1C1917]" : f === "EXPIRING" ? "bg-amber-700 text-[#1C1917]" : "bg-[#B8860B] text-[#1C1917]"
-                    : "border border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825]"
+                    ? f === "EXPIRED" ? "bg-red-700 text-[#17221D]" : f === "EXPIRING" ? "bg-amber-700 text-[#17221D]" : "bg-[#B8860B] text-[#17221D]"
+                    : "border border-[#DCE5E0] text-[#526158] hover:text-[#33443B]"
                 }`}
               >
                 {f === "ALL" ? "All Licenses" : f === "EXPIRED" ? `✕ Expired (${expiredCount})` : `⚠ Expiring (${expiringCount})`}
@@ -333,25 +333,25 @@ export default function DriversListPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className={`relative bg-white border rounded-xl p-4 overflow-hidden ${s.alert ? "border-amber-700/40" : "border-[#E8E2D9]"}`}
+                className={`relative bg-white border rounded-xl p-4 overflow-hidden ${s.alert ? "border-amber-700/40" : "border-[#DCE5E0]"}`}
               >
                 {s.alert && <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />}
                 <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ background: `radial-gradient(circle at 80% 20%, ${s.accent} 0%, transparent 70%)` }} />
                 <div className="relative">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs text-[#9C9590] uppercase tracking-wider">{s.label}</span>
+                    <span className="text-xs text-[#526158] uppercase tracking-wider">{s.label}</span>
                     <span>{s.icon}</span>
                   </div>
-                  <div className="text-2xl font-bold font-mono text-[#1C1917]">{s.value}</div>
+                  <div className="text-2xl font-bold font-mono text-[#17221D]">{s.value}</div>
                 </div>
               </motion.div>
             ))}
           </div>
 
           {/* ── TABLE ── */}
-          <div className="bg-white border border-[#E8E2D9] rounded-xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#E8E2D9] flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-widest text-[#6B6560]">
+          <div className="bg-white border border-[#DCE5E0] rounded-xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#DCE5E0] flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#526158]">
                 {filtered.length} driver{filtered.length !== 1 ? "s" : ""}
               </span>
               {loading && <div className="w-4 h-4 border-2 border-[#B8860B] border-t-transparent rounded-full animate-spin" />}
@@ -360,9 +360,9 @@ export default function DriversListPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-[#E8E2D9]">
+                  <tr className="border-b border-[#DCE5E0]">
                     {["Driver", "Contact", "License", "Assigned Vehicle", "Added", "Actions"].map((h) => (
-                      <th key={h} className="text-left py-3 px-5 text-[#9C9590] font-semibold uppercase tracking-wider whitespace-nowrap">{h}</th>
+                      <th key={h} className="text-left py-3 px-5 text-[#526158] font-semibold uppercase tracking-wider whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -381,33 +381,33 @@ export default function DriversListPage() {
                         <td className="py-3.5 px-5">
                           <div className="flex items-center gap-3">
                             <div
-                              className="w-8 h-8 rounded-full border border-white/10 bg-[#F8F6F1] flex-shrink-0 bg-center bg-cover"
+                              className="w-8 h-8 rounded-full border border-white/10 bg-[#F3F6F4] flex-shrink-0 bg-center bg-cover"
                               style={{ backgroundImage: d.profileImage ? `url(${d.profileImage})` : undefined }}
                             >
                               {!d.profileImage && (
-                                <div className="w-full h-full flex items-center justify-center text-[#9C9590] text-sm rounded-full font-bold">
+                                <div className="w-full h-full flex items-center justify-center text-[#526158] text-sm rounded-full font-bold">
                                   {d.name[0].toUpperCase()}
                                 </div>
                               )}
                             </div>
                             <div>
-                              <div className="font-medium text-[#1C1917]">{d.name}</div>
-                              <div className="text-[#9C9590] text-[10px] truncate max-w-[140px]">{d.address}</div>
+                              <div className="font-medium text-[#17221D]">{d.name}</div>
+                              <div className="text-[#526158] text-xs truncate max-w-[140px]">{d.address}</div>
                             </div>
                           </div>
                         </td>
 
                         {/* Contact */}
                         <td className="py-3.5 px-5">
-                          <div className="font-mono text-[#6B6560]">{d.phone ?? "—"}</div>
+                          <div className="font-mono text-[#526158]">{d.phone ?? "—"}</div>
                         </td>
 
                         {/* License */}
                         <td className="py-3.5 px-5">
-                          <div className="text-[#2C2825] font-mono text-[10px] mb-1">{d.licenseNo ?? "—"}</div>
+                          <div className="text-[#33443B] font-mono text-xs mb-1">{d.licenseNo ?? "—"}</div>
                           {licensePill(d.licenseExp)}
                           {d.licenseExp && (
-                            <div className="text-[10px] text-[#9C9590] mt-0.5">{fmt(d.licenseExp)}</div>
+                            <div className="text-xs text-[#526158] mt-0.5">{fmt(d.licenseExp)}</div>
                           )}
                         </td>
 
@@ -418,11 +418,11 @@ export default function DriversListPage() {
                               className="cursor-pointer group"
                               onClick={(e) => { e.stopPropagation(); router.push(`/vehicles/${d.vehicle!.id}`); }}
                             >
-                              <div className="font-mono text-[#B8860B] font-semibold group-hover:underline">{d.vehicle.plateNumber}</div>
-                              <div className="text-[#9C9590] text-[10px]">{d.vehicle.cap_no}</div>
+                              <div className="font-mono text-brand-accent-foreground font-semibold group-hover:underline">{d.vehicle.plateNumber}</div>
+                              <div className="text-[#526158] text-xs">{d.vehicle.cap_no}</div>
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] text-amber-500">
+                            <span className="inline-flex items-center gap-1 text-xs text-amber-500">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                               Unassigned
                             </span>
@@ -430,20 +430,20 @@ export default function DriversListPage() {
                         </td>
 
                         {/* Added */}
-                        <td className="py-3.5 px-5 text-[#9C9590] whitespace-nowrap">{fmt(d.createdAt)}</td>
+                        <td className="py-3.5 px-5 text-[#526158] whitespace-nowrap">{fmt(d.createdAt)}</td>
 
                         {/* Actions */}
                         <td className="py-3.5 px-5">
                           <div className="flex items-center gap-2">
                             <button
                               onClick={() => router.push(`/drivers/${d.id}`)}
-                              className="px-2 py-1 rounded text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+                              className="px-2 py-1 rounded text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
                             >
                               View
                             </button>
                             <button
                               onClick={() => router.push(`/drivers/update/${d.id}`)}
-                              className="px-2 py-1 rounded text-xs border border-[#B8860B]/30 text-[#B8860B] hover:bg-[#B8860B]/10 transition-colors"
+                              className="px-2 py-1 rounded text-xs border border-[#B8860B]/30 text-brand-accent-foreground hover:bg-[#B8860B]/10 transition-colors"
                             >
                               Edit
                             </button>
@@ -456,7 +456,7 @@ export default function DriversListPage() {
 
                   {!loading && filtered.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-16 text-center text-[#9C9590]">
+                      <td colSpan={6} className="py-16 text-center text-[#526158]">
                         {q ? `No drivers matching "${q}"` : "No drivers found"}
                       </td>
                     </tr>
@@ -467,18 +467,18 @@ export default function DriversListPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="px-5 py-3 border-t border-[#E8E2D9] flex items-center justify-between">
-                <span className="text-xs text-[#9C9590] font-mono">Page {page} of {totalPages} · {total} drivers</span>
+              <div className="px-5 py-3 border-t border-[#DCE5E0] flex items-center justify-between">
+                <span className="text-xs text-[#526158] font-mono">Page {page} of {totalPages} · {total} drivers</span>
                 <div className="flex items-center gap-1">
-                  <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-2.5 py-1 rounded text-xs border border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">← Prev</button>
+                  <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="px-2.5 py-1 rounded text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#33443B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">← Prev</button>
                   {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                     const start = Math.max(1, Math.min(page - 2, totalPages - 4));
                     const p = start + i;
                     return (
-                      <button key={p} onClick={() => setPage(p)} className={`w-7 h-7 rounded text-xs font-mono transition-colors ${p === page ? "bg-[#B8860B] text-[#1C1917] font-bold" : "border border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825]"}`}>{p}</button>
+                      <button key={p} onClick={() => setPage(p)} className={`w-7 h-7 rounded text-xs font-mono transition-colors ${p === page ? "bg-[#B8860B] text-[#17221D] font-bold" : "border border-[#DCE5E0] text-[#526158] hover:text-[#33443B]"}`}>{p}</button>
                     );
                   })}
-                  <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-2.5 py-1 rounded text-xs border border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">Next →</button>
+                  <button disabled={page >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="px-2.5 py-1 rounded text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#33443B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors">Next →</button>
                 </div>
               </div>
             )}

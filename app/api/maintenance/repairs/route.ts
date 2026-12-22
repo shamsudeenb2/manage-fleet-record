@@ -1,116 +1,7 @@
-// // src/app/api/admin/repairs/route.ts
-// import { NextResponse } from "next/server";
-// import { z } from "zod";
-// import prisma from "@/components/lib/db";
-// import  {getSession}  from "@/app/config/auth";
-
-// const PartUseSchema = z.object({
-//   partId: z.string().uuid(),
-//   qtyUsed: z.number().int().positive(),
-//   unitPrice: z.number().optional(),
-//   notes: z.string().optional(),
-// });
-
-// const CreateRepairSchema = z.object({
-//   vehicleId: z.string().uuid(),
-//   repairDate: z.string(),
-//   repairDescription: z.string().min(1),
-//   odometerReadingKm: z.number().int().nonnegative(),
-//   totalCost: z.number().nonnegative().optional().default(0),
-//   mechanic: z.string().optional(),
-//   notes: z.string().optional(),
-//   partsUsed: z.array(PartUseSchema).optional().default([]),
-// });
-
-// export async function GET(req: Request) {
-//   try {
-//     const url = new URL(req.url);
-//     const page = Number(url.searchParams.get("page") ?? 1);
-//     const limit = Math.min(Number(url.searchParams.get("limit") ?? 20), 200);
-
-//     const [items, total] = await Promise.all([
-//       prisma.repair.findMany({
-//         skip: (page - 1) * limit,
-//         take: limit,
-//         orderBy: { repairDate: "desc" },
-//         include: { partsUsed: { include: { part: true } }, vehicle: true },
-//       }),
-//       prisma.repair.count(),
-//     ]);
-
-//     return NextResponse.json({ ok: true, items, total, page, limit });
-//   } catch (err) {
-//     console.error(err);
-//     return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
-//   }
-// }
-
-// export async function POST(req: Request) {
-//   try {
-//     const session = await getSession();
-//     if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any).user?.role)) {
-//       return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-//     }
-
-//     const body = await req.json().catch(() => ({}));
-//     const parsed = CreateRepairSchema.safeParse(body);
-//     if (!parsed.success) return NextResponse.json({ ok: false, errors: parsed.error.format() }, { status: 400 });
-
-//     const data = parsed.data;
-
-//     // transaction: create repair, create partsUsed, decrement part quantity
-//     const result = await prisma.$transaction(async (tx) => {
-//       const rep = await tx.repair.create({
-//         data: {
-//           vehicleId: data.vehicleId,
-//           repairDate: new Date(data.repairDate),
-//           repairDescription: data.repairDescription,
-//           odometerReadingKm: data.odometerReadingKm,
-//           totalCost: data.totalCost,
-//           mechanic: data.mechanic,
-//           notes: data.notes,
-//         },
-//       });
-
-//       for (const pu of data.partsUsed) {
-//         const p = await tx.part.findUnique({ where: { id: pu.partId } });
-//         if (!p) throw new Error(`Part not found: ${pu.partId}`);
-//         if (p.quantity < pu.qtyUsed) throw new Error(`Insufficient quantity for part ${p.name} (SKU: ${p.sku})`);
-
-//         await tx.partUsedInRepair.create({
-//           data: {
-//             partId: pu.partId,
-//             repairId: rep.id,
-//             qtyUsed: pu.qtyUsed,
-//             unitPrice: pu.unitPrice,
-//             notes: pu.notes,
-//           },
-//         });
-
-//         await tx.part.update({
-//           where: { id: pu.partId },
-//           data: { quantity: p.quantity - pu.qtyUsed },
-//         });
-//       }
-
-//       return tx.repair.findUnique({ where: { id: rep.id }, include: { partsUsed: { include: { part: true } }, vehicle: true } });
-//     });
-
-//     return NextResponse.json({ ok: true, repair: result }, { status: 201 });
-//   } catch (err: any) {
-//     console.error("create repair error", err);
-//     if (err?.message?.startsWith("Insufficient")) {
-//       return NextResponse.json({ ok: false, message: err.message }, { status: 400 });
-//     }
-//     return NextResponse.json({ ok: false, message: err?.message || "Server error" }, { status: 500 });
-//   }
-// }
-
-// src/app/api/maintenance/repairs/route.ts
 import { NextResponse } from "next/server";
 import prisma           from "@/components/lib/db";
 import { z }            from "zod";
-import { getSession }   from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 // ─── Enums (match schema.prisma exactly) ─────────────────────────────────────
 const STATUSES   = ["OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
@@ -172,10 +63,8 @@ const CreateRepairSchema = z.object({
 //
 export async function GET(req: Request) {
   try {
-    const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const url       = new URL(req.url);
     const page      = Math.max(1, Number(url.searchParams.get("page")  ?? 1));
@@ -234,9 +123,8 @@ export async function GET(req: Request) {
       { ok: true, items, total, page, limit, pages: Math.ceil(total / limit) },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[repairs GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[repairs GET]");
   }
 }
 
@@ -256,20 +144,11 @@ export async function GET(req: Request) {
 //
 export async function POST(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
 
-    const body   = await req.json().catch(() => ({}));
-    const parsed = CreateRepairSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, CreateRepairSchema);
+    if (parsed.response) return parsed.response;
 
     const d = parsed.data;
 
@@ -334,11 +213,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ ok: true, repair }, { status: 201 });
-  } catch (err: any) {
-    console.error("[repairs POST]", err);
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[repairs POST]");
   }
 }

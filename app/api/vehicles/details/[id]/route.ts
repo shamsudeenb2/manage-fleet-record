@@ -15,7 +15,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/components/lib/db";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
 
 function addDays(d: Date, n: number) { return new Date(d.getTime() + n * 86_400_000); }
 function startOf(d: Date) { const r = new Date(d); r.setHours(0,0,0,0);      return r; }
@@ -59,8 +59,8 @@ async function kmDriverInWindow(vehicleId: string, driverId: string | null, cent
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> } ) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const  {id}  = await params;
     const url    = new URL(req.url);
@@ -416,9 +416,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       },
     }, { status: 200 });
 
-  } catch (err: any) {
-    console.error("[vehicle-details GET]", err);
-    return NextResponse.json({ ok: false, message: err?.message ?? "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[vehicle-details GET]");
   }
 }
 

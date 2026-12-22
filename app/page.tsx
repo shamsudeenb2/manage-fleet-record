@@ -1,246 +1,3 @@
-// // "use client";
-
-// // import { useForm } from "react-hook-form";
-// // import { z } from "zod";
-// // import { zodResolver } from "@hookform/resolvers/zod";
-// // import { signIn } from "next-auth/react";
-// // import { useState } from "react";
-// // import { useRouter } from "next/navigation";
-
-// // const schema = z.object({
-// //   email: z.string().email("Enter a valid email"),
-// //   password: z.string().min(6,"Enter your password"),
-// // });
-
-// // type LoginFormValues = z.infer<typeof schema>;
-// // export default function LoginPage() {
-// //   const router = useRouter();
-// //   const [error, setError] = useState("");
-// //   const {
-// //     register,
-// //     handleSubmit,
-// //     formState: { errors, isSubmitting },
-// //   } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
-
-// //   const onSubmit = async (data: z.infer<typeof schema>) => {
-// //     const res = await signIn("credentials", {
-// //       redirect: false,
-// //       email: data.email,
-// //       password: data.password,
-// //     });
-
-// //     if (res?.error) {
-// //       setError("Invalid email or password");
-// //     } else {
-// //       router.push("/dashboard");
-// //     }
-// //   };
-
-// //   return (
-// //     <div className="flex min-h-screen items-center justify-center bg-gray-50">
-// //       <form
-// //         onSubmit={handleSubmit(onSubmit)}
-// //         className="bg-white p-6 rounded-2xl shadow-md w-96"
-// //       >
-// //         <h1 className="text-2xl font-bold mb-4 text-center">Fleet Manager Login</h1>
-        
-// //         {error && <p className="text-red-500 text-sm mb-2">{error}</p>}
-
-// //         <div className="mb-4">
-// //           <input
-// //             type="email"
-// //             placeholder="Email"
-// //             {...register("email")}
-// //             className="w-full p-2 border rounded-md"
-// //           />
-// //           {errors.email && <span className="text-sm text-red-500">{errors.email.message}</span>}
-// //         </div>
-
-// //         <div className="mb-4">
-// //           <input
-// //             type="password"
-// //             placeholder="Password"
-// //             {...register("password")}
-// //             className="w-full p-2 border rounded-md"
-// //           />
-// //           {errors.password && <span className="text-sm text-red-500">{errors.password.message}</span>}
-// //         </div>
-
-// //         <button
-// //           type="submit"
-// //           disabled={isSubmitting}
-// //           className="w-full bg-blue-600 text-[#1C1917] p-2 rounded-md hover:bg-blue-700"
-// //         >
-// //           {isSubmitting ? "Logging in..." : "Login"}
-// //         </button>
-// //       </form>
-// //     </div>
-// //   );
-// // }
-
-// "use client";
-
-// import { useEffect, useState } from "react";
-// import { useRouter } from "next/navigation";
-// import { useForm } from "react-hook-form";
-// import { z } from "zod";
-// import { zodResolver } from "@hookform/resolvers/zod";
-// import { Toaster, toast } from "sonner";
-// import { motion } from "framer-motion";
-// import { Eye, EyeOff, User, Lock } from "lucide-react";
-// import { signIn } from "next-auth/react";
-// import Navbar from "@/components/layout/Navbar";
-// import {Card} from "@/components/ui/card";
-// import { Input } from "@/components/ui/input";
-// import { Label } from "@/components/ui/label";
-// import { Button } from "@/components/ui/button";
-
-// /**
-//  * Login form schema
-//  */
-// const LoginSchema = z.object({
-//   email: z.string().email("Enter a valid email"),
-//   password: z.string().min(1, "Enter your password"),
-//   remember: z.boolean().optional(),
-// });
-
-// type LoginFormValues = z.infer<typeof LoginSchema>;
-
-// export default function LoginPage() {
-//   const router = useRouter();
-//   const [showPassword, setShowPassword] = useState(false);
-//   const [loading, setLoading] = useState(false);
-
-//   const {
-//     register,
-//     handleSubmit,
-//     formState: { errors },
-//     setValue,
-//   } = useForm<LoginFormValues>({
-//     resolver: zodResolver(LoginSchema),
-//     defaultValues: { email: "", password: "", remember: false },
-//   });
-
-//   // Pre-fill email if user recently used an email (optional)
-//   useEffect(() => {
-//     try {
-//       const savedEmail = typeof window !== "undefined" ? localStorage.getItem("nipost_email") : null;
-//       if (savedEmail) setValue("email", savedEmail);
-//     } catch {
-//       /* ignore */
-//     }
-//   }, [setValue]);
-
-//   async function onSubmit(data: LoginFormValues) {
-//     setLoading(true);
-//     const res = await signIn("credentials", {
-//       redirect: false,
-//       email: data.email,
-//       password: data.password,
-//     });
-
-//     if (!res?.ok) {
-//       toast.error("Invalid email or password.");
-//       setLoading(false);
-//         return;
-//     }
-
-//       // On success the API sets an HttpOnly cookie (nipost_token).
-//       // Save some client-side fallback / preferences:
-//       if (data.remember) {
-//         try {
-//           localStorage.setItem("nipost_email", data.email);
-//         } catch {
-//           /* ignore */
-//         }
-//       } else {
-//         try {
-//           localStorage.removeItem("nipost_email");
-//         } catch {}
-//       }
-//     toast.success("Logged in");
-//       // Redirect to dashboard or homepage
-//       router.push("/dashboard"); // change if you have a dashboard route
-//   }
-
-//   return (
-//     <>
-//       <Toaster />
-//       <Navbar/>
-//       <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 p-6">
-//         <motion.div
-//           initial={{ opacity: 0, y: 8 }}
-//           animate={{ opacity: 1, y: 0 }}
-//           transition={{ duration: 0.4 }}
-//           className="w-full max-w-md"
-//         >
-//           <Card>
-//             <div className="flex items-center justify-center gap-3 mb-4">
-//               <User className="text-blue-600" />
-//               <h2 className="text-xl font-semibold ">Sign in to your account</h2>
-//             </div>
-// {/* 
-//             <p className="text-sm text-gray-600 mb-4 text-center">
-//               Log in using the email you provided.
-//             </p> */}
-
-//             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 m-4">
-//               <div>
-//                 <Label>Email</Label>
-//                 <Input {...register("email")} placeholder="you@domain.com" />
-//                 {errors.email && <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>}
-//               </div>
-
-//               <div>
-//                 <Label>Password</Label>
-//                 <div className="relative">
-//                   <input
-//                     {...register("password")}
-//                     type={showPassword ? "text" : "password"}
-//                     className="w-full border px-3 py-2 rounded pr-10"
-//                     placeholder="Your password"
-//                   />
-//                   <button
-//                     type="button"
-//                     onClick={() => setShowPassword((s) => !s)}
-//                     className="absolute right-2 top-1/2 -translate-y-1/2 p-1 opacity-80"
-//                     aria-label={showPassword ? "Hide password" : "Show password"}
-//                   >
-//                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-//                   </button>
-//                 </div>
-//                 {errors.password && <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>}
-//               </div>
-
-//               <div className="flex items-center justify-between">
-//                 <label className="flex items-center gap-2 text-sm">
-//                   <input type="checkbox" {...register("remember")} />
-//                   <span>Remember me</span>
-//                 </label>
-
-//                 <a href="/forgot-password" className="text-sm text-blue-600 hover:underline">
-//                   Forgot password?
-//                 </a>
-//               </div>
-
-//               <div className="flex gap-3 mt-4">
-//                 <Button type="submit" disabled={loading}>
-//                   {loading ? "Signing in..." : "Sign in"}
-//                 </Button>
-//                 <Button type="button" variant="secondary" onClick={() => window.location.href = "/"}>
-//                   Cancel
-//                 </Button>
-//               </div>
-//             </form>
-//           </Card>
-//         </motion.div>
-//       </main>
-//     </>
-//   );
-// }
-
-
-// src/app/(auth)/login/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -269,7 +26,7 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[10px] font-bold uppercase tracking-widest text-[#9C9590]">
+      <label className="block text-xs font-bold uppercase tracking-widest text-[#526158]">
         {label}{required && <span className="text-red-400 ml-0.5">*</span>}
       </label>
       {children}
@@ -281,7 +38,7 @@ function Field({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
-            className="text-[10px] text-red-400"
+            className="text-xs text-red-400"
           >
             {error}
           </motion.p>
@@ -352,8 +109,8 @@ export default function LoginPage() {
       <Toaster theme="dark" position="top-right" />
 
       <main
-        className="min-h-screen bg-[#F8F6F1] flex items-center justify-center px-4"
-        style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}
+        className="min-h-screen bg-[#F3F6F4] flex items-center justify-center px-4"
+
       >
         {/* Subtle background grid */}
         <div
@@ -387,7 +144,7 @@ export default function LoginPage() {
           className="relative w-full max-w-sm"
         >
           {/* ── Card ────────────────────────────────────────────────────── */}
-          <div className="bg-white border border-[#E8E2D9] rounded-2xl overflow-hidden shadow-2xl">
+          <div className="bg-white border border-[#DCE5E0] rounded-2xl overflow-hidden shadow-2xl">
 
             {/* Gold top bar */}
             <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#B8860B] to-transparent" />
@@ -410,10 +167,10 @@ export default function LoginPage() {
                   </svg>
                 </div>
                 <div className="text-center">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B8860B]">
+                  <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-accent-foreground">
                     Fleet Manager
                   </p>
-                  <h1 className="text-sm font-bold text-[#1C1917] mt-0.5 tracking-wider">
+                  <h1 className="text-sm font-bold text-[#17221D] mt-0.5 tracking-wider">
                     Sign in to your account
                   </h1>
                 </div>
@@ -429,11 +186,11 @@ export default function LoginPage() {
                     type="email"
                     autoComplete="email"
                     placeholder="you@domain.com"
-                    className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917]
-                      placeholder-[#B0AAA4] focus:outline-none transition-colors
+                    className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D]
+                      placeholder-[#526158] focus:outline-none transition-colors
                       ${errors.email
                         ? "border-red-700/60 focus:border-red-500"
-                        : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`}
+                        : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`}
                   />
                 </Field>
 
@@ -445,17 +202,17 @@ export default function LoginPage() {
                       type={showPassword ? "text" : "password"}
                       autoComplete="current-password"
                       placeholder="Your password"
-                      className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 pr-10 text-xs text-[#1C1917]
-                        placeholder-[#B0AAA4] focus:outline-none transition-colors
+                      className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 pr-10 text-xs text-[#17221D]
+                        placeholder-[#526158] focus:outline-none transition-colors
                         ${errors.password
                           ? "border-red-700/60 focus:border-red-500"
-                          : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`}
+                          : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9C9590]
-                        hover:text-[#2C2825] transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526158]
+                        hover:text-[#33443B] transition-colors"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword
@@ -475,7 +232,7 @@ export default function LoginPage() {
                         {...register("remember")}
                         className="sr-only peer"
                       />
-                      <div className="w-4 h-4 rounded bg-[#F8F6F1] border border-white/[0.08]
+                      <div className="w-4 h-4 rounded bg-[#F3F6F4] border border-white/[0.08]
                         peer-checked:bg-[#B8860B]/20 peer-checked:border-[#B8860B]/50
                         transition-colors flex items-center justify-center">
                         <svg
@@ -487,14 +244,14 @@ export default function LoginPage() {
                         </svg>
                       </div>
                     </div>
-                    <span className="text-[10px] text-[#9C9590] group-hover:text-[#6B6560] transition-colors uppercase tracking-widest font-bold">
+                    <span className="text-xs text-[#526158] group-hover:text-[#526158] transition-colors uppercase tracking-widest font-bold">
                       Remember me
                     </span>
                   </label>
 
                   <a
                     href="/forgot-password"
-                    className="text-[10px] text-[#B8860B]/70 hover:text-[#B8860B] transition-colors
+                    className="text-xs text-brand-accent-foreground/70 hover:text-brand-accent-foreground transition-colors
                       uppercase tracking-widest font-bold"
                   >
                     Forgot password?
@@ -507,7 +264,7 @@ export default function LoginPage() {
                     type="submit"
                     disabled={loading}
                     className="w-full py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest
-                      bg-[#B8860B] text-[#1C1917] hover:bg-[#C9960D] transition-colors
+                      bg-[#B8860B] text-[#17221D] hover:bg-[#C9960D] transition-colors
                       disabled:opacity-40 flex items-center justify-center gap-2"
                   >
                     {loading && (
@@ -521,7 +278,7 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => router.push("/")}
                     className="w-full py-2.5 rounded-lg text-xs font-bold uppercase tracking-widest
-                      border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30
+                      border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30
                       transition-colors"
                   >
                     Cancel
@@ -532,15 +289,15 @@ export default function LoginPage() {
             </div>
 
             {/* ── Footer ───────────────────────────────────────────────── */}
-            <div className="border-t border-[#EDE8E0] px-8 py-3 flex items-center justify-center">
-              <p className="text-[9px] text-[#B0AAA4] uppercase tracking-[0.15em] font-bold">
+            <div className="border-t border-[#E3EAE6] px-8 py-3 flex items-center justify-center">
+              <p className="text-xs text-[#526158] uppercase tracking-[0.15em] font-bold">
                 Fleet Management System · Secure Access
               </p>
             </div>
           </div>
 
           {/* Version tag below card */}
-          <p className="text-center text-[9px] text-[#B0AAA4] mt-4 uppercase tracking-widest font-bold">
+          <p className="text-center text-xs text-[#526158] mt-4 uppercase tracking-widest font-bold">
             v1.0 · Admin Portal
           </p>
         </motion.div>

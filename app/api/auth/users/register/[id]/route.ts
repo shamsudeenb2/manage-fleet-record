@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/components/lib/db";
 import { z } from "zod";
 import { hashPassword } from "@/app/lib/auth";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const UpdateUserSchema = z.object({
   name: z.string().min(1, "Name is required").optional(),
@@ -22,10 +22,8 @@ const UpdateUserSchema = z.object({
 // ── GET: Fetch single user ────────────────────────────────────────────────
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> } ) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
@@ -48,39 +46,26 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     }
 
     return NextResponse.json({ ok: true, user }, { status: 200 });
-  } catch (err: any) {
-    console.error("[user GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[user GET]");
   }
 }
 
 // ── PATCH: Update user ────────────────────────────────────────────────────
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> } ) {
   try {
-    const session = await getSession();
-    const sessionRole = (session as any)?.user?.role;
-    const sessionUserId = (session as any)?.user?.id;
-
-    if (!session || !["ADMIN", "MANAGER"].includes(sessionRole)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
+    const sessionRole = auth.session.user.role;
 
     const { id } = await params;
 
-    // Only ADMIN can change another user's role; DATA_ENTRY can only edit their own profile
-    if (sessionRole !== "ADMIN" && sessionUserId !== id) {
+    if (sessionRole !== "ADMIN" && auth.session.user.id !== id) {
       return NextResponse.json({ ok: false, message: "Forbidden" }, { status: 403 });
     }
 
-    const body = await req.json().catch(() => ({}));
-    const parsed = UpdateUserSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, UpdateUserSchema);
+    if (parsed.response) return parsed.response;
 
     const { name, role, profileImage, password } = parsed.data;
 
@@ -132,28 +117,21 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     });
 
     return NextResponse.json({ ok: true, user: updated }, { status: 200 });
-  } catch (err: any) {
-    console.error("[user PATCH]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[user PATCH]");
   }
 }
 
 // ── DELETE: Soft-delete user ──────────────────────────────────────────────
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> } ) {
   try {
-    const session = await getSession();
-    const sessionRole = (session as any)?.user?.role;
-    const sessionUserId = (session as any)?.user?.id;
-
-    // Only ADMINs can delete users
-    if (!session || sessionRole !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
     // Prevent self-deletion
-    if (sessionUserId === id) {
+    if (auth.session.user.id === id) {
       return NextResponse.json(
         { ok: false, message: "You cannot delete your own account" },
         { status: 400 }
@@ -175,8 +153,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     });
 
     return NextResponse.json({ ok: true, message: "User deleted" }, { status: 200 });
-  } catch (err: any) {
-    console.error("[user DELETE]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[user DELETE]");
   }
 }

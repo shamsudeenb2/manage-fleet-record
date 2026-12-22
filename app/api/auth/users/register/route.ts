@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/components/lib/db";
 import { hashPassword } from "@/app/lib/auth";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const RegisterSchema = z.object({
   email: z.string().email(),
@@ -22,21 +22,10 @@ const RegisterSchema = z.object({
 // ── POST: Create a new user ───────────────────────────────────────────────
 export async function POST(req: Request) {
   try {
-    // Auth check — only ADMIN or DATA_ENTRY can create users
-    const session = await getSession();
-    const sessionRole = (session as any)?.user?.role;
-    if (!session || !["ADMIN", "MANAGER"].includes(sessionRole)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await req.json().catch(() => ({}));
-    const parsed = RegisterSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
+    const parsed = await parseJson(req, RegisterSchema);
+    if (parsed.response) return parsed.response;
 
     const { email, name, password, role, profileImage } = parsed.data;
 
@@ -47,8 +36,8 @@ export async function POST(req: Request) {
     }
 
     // Role assignment: only ADMIN can set roles other than DATA_ENTRY
-    const finalRole: "ADMIN" | "MANAGER" | "DATA_ENTRY"  =
-      sessionRole === "ADMIN" ? (role ?? "MANAGER") : "MANAGER";
+    const finalRole: "ADMIN" | "MANAGER" | "DATA_ENTRY" =
+      auth.session.user.role === "ADMIN" ? (role ?? "MANAGER") : "MANAGER";
 
     const hashed = await hashPassword(password);
 
@@ -71,20 +60,16 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ ok: true, user: newUser }, { status: 201 });
-  } catch (err: any) {
-    console.error("[register] error:", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[register] error:");
   }
 }
 
 // ── GET: List users with pagination + search ─────────────────────────────
 export async function GET(req: Request) {
   try {
-    // Auth check
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const url = new URL(req.url);
     const page = Math.max(1, Number(url.searchParams.get("page") ?? 1));
@@ -127,19 +112,7 @@ export async function GET(req: Request) {
       { ok: true, items, total, page, limit, pages: Math.ceil(total / limit) },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[users GET] error:", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[users GET] error:");
   }
 }
-
-// ── DELETE: Soft-delete a user ─────────────────────────────────────────────
-// Note: this is here as a convenience; you may keep it in /api/admin/users/[id]/route.ts
-// src/app/api/admin/users/[id]/route.ts
-// export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-//   const session = await getSession();
-//   if ((session as any)?.user?.role !== "ADMIN")
-//     return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-//   await prisma.user.update({ where: { id: params.id }, data: { deletedAt: new Date() } });
-//   return NextResponse.json({ ok: true });
-// }

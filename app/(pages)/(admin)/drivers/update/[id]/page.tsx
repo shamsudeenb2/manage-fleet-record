@@ -1,235 +1,3 @@
-// "use client";
-// import { useForm } from "react-hook-form";
-// import { zodResolver } from "@hookform/resolvers/zod";
-// import { z } from "zod";
-// import { Input } from "@/components/ui/input";
-// import { Button } from "@/components/ui/button";
-// import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-// import { useParams, useRouter } from "next/navigation";
-// import { useEffect, useState } from "react";
-// import { Toaster, toast } from "sonner";
-// import { motion } from "framer-motion";
-// import { User, Image as ImageIcon, FileText } from "lucide-react";
-// import { Label } from "@/components/ui/label";
-// import DashboardLayout from "@/components/layout/Dashboard";
-// import  DateField  from "@/components/DateInpute";
-
-// const formSchema = z.object({
-//   name: z.string().min(2),
-//   phone: z.string().min(10),
-//   address: z.string().optional(),
-//   profileImage: z.string().optional(),
-//   licenseNo: z.string().optional().nullable(),
-//   licenseImage: z.string().optional().nullable(),
-//   licenseExp: z.iso.datetime("Use the calendar to pick a date"),
-//   accountName: z.string().optional().nullable(),
-//   accountNumber: z.string().optional().nullable(),
-//   bank: z.string().optional().nullable(),
-//   guarantorForm: z.string().optional().nullable(),
-// });
-// type FormValues = z.infer<typeof formSchema>;
-
-// export default function EditDriverPage() {
-//     const { id } = useParams() as { id: string };
-//   const router = useRouter();
-//       // track local files for preview + eventual upload
-//       const [profileFile, setProfileFile] = useState<File | null>(null);
-//       const [licenseFile, setLicenseFile] = useState<File | null>(null);
-//       const [guarantorFile, setGuarantorFile] = useState<File | null>(null);
-//       const [fingerprintFile, setFingerprintFile] = useState<File | null>(null);
-//        const [loading, setLoading] = useState(false);
-    
-//       const [profilePreview, setProfilePreview] = useState<string | null>(null);
-//       const [licensePreview, setLicensePreview] = useState<string | null>(null);
-//   const { register, handleSubmit,setValue, reset, watch, formState: { errors } } = useForm({
-//     resolver: zodResolver(formSchema),
-//   });
-
-//   const watched = watch();
-
-//     async function load() {
-//       setLoading(true);
-//       try {
-//         const res = await fetch(`/api/auth/users/driver/${id}`);
-//         const json = await res.json();
-//         console.log("drivers",json)
-//         if (!res.ok) throw new Error(json?.message || "Failed");
-
-//         reset(json?.data?.driver)
-//       } catch (err:any) {
-//         console.error(err);
-//         toast.error(err?.message || "Failed to load users");
-//       } finally { setLoading(false); }
-//     }
-  
-//     useEffect(()=>{ load() }, [id]);
-  
-//     useEffect(() => {
-//       if (profileFile) {
-//         const url = URL.createObjectURL(profileFile);
-//         setProfilePreview(url);
-//         return () => URL.revokeObjectURL(url);
-//       } else setProfilePreview(null);
-//     }, [profileFile]);
-  
-//     useEffect(() => {
-//       if (licenseFile) {
-//         const url = URL.createObjectURL(licenseFile);
-//         setLicensePreview(url);
-//         return () => URL.revokeObjectURL(url);
-//       } else setLicensePreview(null);
-//     }, [licenseFile]);
-  
-//     async function uploadFile(file: File) {
-//       const fd = new FormData();
-//       fd.append("file", file);
-//       const res = await fetch("/api/auth/users/upload_profile", { method: "POST", body: fd });
-//       if (!res.ok) throw new Error("Upload failed");
-//       const json = await res.json();
-//       if (!json?.ok || !json?.url) throw new Error("Upload returned no url");
-//       return json.url as string;
-//     }
-
-//   async function onSubmit(values:FormValues) {
-//     console.log("name it updating")
-//     try{
-//       // upload files sequentially (can be parallelized)
-//       if (profileFile) {
-//         const url = await uploadFile(profileFile);
-//         values.profileImage = url;
-//       }
-//       if (licenseFile) {
-//         const url = await uploadFile(licenseFile);
-//         values.licenseImage = url;
-//       }
-//       if (guarantorFile) {
-//         const url = await uploadFile(guarantorFile);
-//         values.guarantorForm = url;
-//       }
-//     }catch (err: any) {
-//       console.error(err);
-//       toast.error(err?.message || "Upload or server error");
-//     } finally {
-//       setLoading(false);
-//     }
-//     await fetch(`/api/auth/users/driver/${id}`, {
-//       method: "PATCH",
-//       body: JSON.stringify(values),
-//     });
-
-//     alert("Driver updated successfully!");
-//     window.location.href = `/drivers/`;
-//   }
-
-//   console.log("name it updating", errors)
-//   return (
-//     <>
-//     <DashboardLayout>
-//       <Toaster />
-//       <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 p-6">
-//         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="w-full max-w-3xl">
-//           <Card className="p-6">
-//             <div className="flex items-center gap-3 mb-4">
-//               <User className="text-blue-600" />
-//               <h2 className="text-xl font-semibold">Update Driver Detail</h2>
-//             </div>
-
-//             <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-//               <div className="col-span-1 md:col-span-2">
-//                 <Label>Name</Label>
-//                 <Input {...register("name")} placeholder="Full name" />
-//                 {errors.name && <p className="text-sm text-red-600 mt-1">{errors.name.message}</p>}
-//               </div>
-
-//               <div>
-//                 <Label>Phone</Label>
-//                 <Input {...register("phone")} placeholder="+234..." />
-//                 {errors.phone && <p className="text-sm text-red-600 mt-1">{errors.phone.message}</p>}
-//               </div>
-
-//               <div>
-//                 <Label>Address</Label>
-//                 <Input {...register("address")} placeholder="Home address" />
-//                 {errors.address && <p className="text-sm text-red-600 mt-1">{errors.address.message}</p>}
-//               </div>
-
-//               <div>
-//                 <Label>Account name</Label>
-//                 <Input {...register("accountName")} placeholder="Account name" />
-//               </div>
-
-//               <div>
-//                 <Label>Account number</Label>
-//                 <Input {...register("accountNumber")} placeholder="0123456789" />
-//               </div>
-
-//               <div>
-//                 <Label>Bank</Label>
-//                 <Input {...register("bank")} placeholder="Bank name" />
-//               </div>
-
-//                 {/* <div>
-//                 <Label>License expire Date</Label>
-//                 <Input {...register("licenseExp")} placeholder="License no (optional)" />
-//                 </div> */}
-
-
-
-//               {/* License */}
-//               <div>
-//                 <Label>License number</Label>
-//                 <Input {...register("licenseNo")} placeholder="License no (optional)" />
-//               </div>
-//               <div>
-//                 <Label className="mt-2">License image</Label>
-//                 <div className="flex items-center gap-3">
-//                   <input accept="image/*,application/pdf" type="file" onChange={(e) => setLicenseFile(e.target.files?.[0] ?? null)} />
-//                   {licensePreview ? <img src={licensePreview} className="w-16 h-16 object-cover rounded" alt="license" /> : <div className="w-16 h-16 rounded bg-gray-100 flex items-center justify-center"><FileText /></div>}
-//                 </div>
-//               </div>
-
-//                     <div>
-//                     <DateField
-//                     label="Licesnse Expiring Date"
-//                     value={watched.licenseExp}
-//                     onSelectISO={(iso) => setValue(`licenseExp` as const, iso, { shouldValidate: true })}
-//                     />
-//                     {errors.licenseExp && (
-//                     <p className="text-sm text-red-600 mt-1">
-//                     {errors.licenseExp.message}
-//                     </p>
-//                   )}
-//               </div>
-
-//               {/* Profile image */}
-//               <div>
-//                 <Label>Profile image</Label>
-//                 <div className="flex items-center gap-3">
-//                   <input accept="image/*" type="file" onChange={(e) => setProfileFile(e.target.files?.[0] ?? null)} />
-//                   {profilePreview ? <img src={profilePreview} className="w-16 h-16 object-cover rounded" alt="preview" /> : <div className="w-16 h-16 rounded bg-gray-100 flex items-center justify-center"><ImageIcon /></div>}
-//                 </div>
-//               </div>
-
-//               {/* Guarantor form */}
-//               <div >
-//                 <Label>Guarantor form (image/pdf)</Label>
-//                 <input accept="image/*,application/pdf" type="file" onChange={(e) => setGuarantorFile(e.target.files?.[0] ?? null)} />
-//               </div>
-
-//               <div className="col-span-1 md:col-span-2 flex gap-3 mt-4">
-//                 <Button type="submit" disabled={loading}>{loading ? "updating..." : "Update driver"}</Button>
-//                 <Button type="button" variant="secondary" onClick={() => router.back()}>Cancel</Button>
-//               </div>
-//             </form>
-//           </Card>
-//         </motion.div>
-//       </main>
-//       </DashboardLayout>
-//     </>
-//   );
-// }
-
-// src/app/admin/drivers/update/[id]/page.tsx
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
@@ -267,12 +35,12 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-widest text-[#6B6560]">
+      <label className="block text-xs font-semibold uppercase tracking-widest text-[#526158]">
         {label}{required && <span className="text-red-400 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && !error && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
-      {error && <p className="text-[10px] text-red-400">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#526158]">{hint}</p>}
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -283,8 +51,8 @@ function TextInput({
   return (
     <input
       {...props}
-      className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none transition-colors ${
-        error ? "border-red-700/60 focus:border-red-500" : "border-[#E8E2D9] focus:border-[#B8860B]/50"
+      className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none transition-colors ${
+        error ? "border-red-700/60 focus:border-red-500" : "border-[#DCE5E0] focus:border-[#B8860B]/50"
       }`}
     />
   );
@@ -297,8 +65,8 @@ function TextArea({
     <textarea
       {...props}
       rows={3}
-      className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none transition-colors resize-none ${
-        error ? "border-red-700/60 focus:border-red-500" : "border-[#E8E2D9] focus:border-[#B8860B]/50"
+      className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none transition-colors resize-none ${
+        error ? "border-red-700/60 focus:border-red-500" : "border-[#DCE5E0] focus:border-[#B8860B]/50"
       }`}
     />
   );
@@ -312,10 +80,10 @@ function FileTile({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-widest text-[#6B6560]">{label}</label>
+      <label className="block text-xs font-semibold uppercase tracking-widest text-[#526158]">{label}</label>
       <div className="relative group">
         <div
-          className="w-full h-24 rounded-xl border-2 border-dashed border-white/10 bg-[#F8F6F1] flex items-center justify-center overflow-hidden transition-colors group-hover:border-[#B8860B]/40"
+          className="w-full h-24 rounded-xl border-2 border-dashed border-white/10 bg-[#F3F6F4] flex items-center justify-center overflow-hidden transition-colors group-hover:border-[#B8860B]/40"
           style={preview ? {
             backgroundImage: `url(${preview})`,
             backgroundSize: "cover", backgroundPosition: "center",
@@ -325,7 +93,7 @@ function FileTile({
           {!preview && (
             <div className="text-center pointer-events-none">
               <div className="text-2xl mb-1">{icon}</div>
-              <p className="text-[10px] text-[#9C9590]">Click to upload new file</p>
+              <p className="text-xs text-[#526158]">Click to upload new file</p>
             </div>
           )}
         </div>
@@ -335,9 +103,9 @@ function FileTile({
           />
         </label>
       </div>
-      {hint && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
+      {hint && <p className="text-xs text-[#526158]">{hint}</p>}
       {preview && (
-        <button type="button" onClick={onRemove} className="text-[10px] text-red-400 hover:text-red-300 transition-colors">
+        <button type="button" onClick={onRemove} className="text-xs text-red-400 hover:text-red-300 transition-colors">
           Remove
         </button>
       )}
@@ -350,10 +118,10 @@ function licensePill(exp?: string | null) {
   if (!exp) return null;
   const daysLeft = Math.ceil((new Date(exp).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   if (daysLeft < 0)
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-red-900/30 text-red-400 border border-red-700/40">✕ Expired {Math.abs(daysLeft)}d ago</span>;
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-red-900/30 text-red-400 border border-red-700/40">✕ Expired {Math.abs(daysLeft)}d ago</span>;
   if (daysLeft <= 30)
-    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-900/30 text-amber-400 border border-amber-700/40 animate-pulse">⚠ Expires in {daysLeft}d</span>;
-  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#5C9669]/20 text-emerald-400 border border-[#5C9669]/30">✓ Valid</span>;
+    return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-amber-900/30 text-amber-400 border border-amber-700/40 animate-pulse">⚠ Expires in {daysLeft}d</span>;
+  return <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-bold bg-[#5C9669]/20 text-emerald-400 border border-[#5C9669]/30">✓ Valid</span>;
 }
 
 export default function EditDriverPage() {
@@ -485,10 +253,10 @@ export default function EditDriverPage() {
   if (fetchLoading) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F8F6F1] flex items-center justify-center">
+        <div className="min-h-screen bg-[#F3F6F4] flex items-center justify-center">
           <div className="space-y-3 text-center">
             <div className="w-10 h-10 border-2 border-[#B8860B] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-[#9C9590] text-sm tracking-wider">LOADING DRIVER</p>
+            <p className="text-[#526158] text-sm tracking-wider">LOADING DRIVER</p>
           </div>
         </div>
       </DashboardLayout>
@@ -501,16 +269,16 @@ export default function EditDriverPage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]" style={{ fontFamily: "'DM Mono', 'Fira Mono', monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]" >
 
         {/* ── HEADER ── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur sticky top-0 z-30">
           <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <button onClick={() => router.back()} className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg">←</button>
+              <button onClick={() => router.back()} className="text-[#526158] hover:text-[#17221D] transition-colors text-lg">←</button>
               <div>
                 <h1 className="text-base font-bold tracking-wider">Edit Driver</h1>
-                <p className="text-xs text-[#9C9590] mt-0.5">
+                <p className="text-xs text-[#526158] mt-0.5">
                   {watched.name || "Driver"}
                   {driverMeta?.updatedAt && (
                     <span> · Last updated {new Date(driverMeta.updatedAt).toLocaleDateString("en-NG", { day: "2-digit", month: "short", year: "numeric" })}</span>
@@ -523,7 +291,7 @@ export default function EditDriverPage() {
               {licenseExpValue && licensePill(licenseExpValue)}
               <button
                 onClick={() => router.push(`/drivers/${id}`)}
-                className="px-3 py-1.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+                className="px-3 py-1.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
               >
                 View Profile →
               </button>
@@ -541,44 +309,44 @@ export default function EditDriverPage() {
             className="space-y-5"
           >
             {/* ── Section 1: Photo + personal info ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Personal Information</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-5">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Personal Information</h2>
 
               {/* Avatar */}
               <div className="flex items-center gap-5">
                 <div className="relative group flex-shrink-0">
                   <div
-                    className="w-20 h-20 rounded-full border-2 border-white/10 bg-[#F8F6F1] flex items-center justify-center overflow-hidden"
+                    className="w-20 h-20 rounded-full border-2 border-white/10 bg-[#F3F6F4] flex items-center justify-center overflow-hidden"
                     style={displayImage ? { backgroundImage: `url(${displayImage})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
                   >
                     {!displayImage && (
-                      <span className="text-[#9C9590] text-3xl font-bold">
+                      <span className="text-[#526158] text-3xl font-bold">
                         {watched.name?.[0]?.toUpperCase() ?? "👤"}
                       </span>
                     )}
                   </div>
                   <label className="absolute inset-0 rounded-full cursor-pointer flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <span className="text-[10px] text-[#1C1917] font-semibold">CHANGE</span>
+                    <span className="text-xs text-[#17221D] font-semibold">CHANGE</span>
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => setProfileFile(e.target.files?.[0] ?? null)} />
                   </label>
                 </div>
                 <div className="flex-1 space-y-1">
-                  <p className="text-xs text-[#2C2825] font-medium">Profile photo</p>
-                  <p className="text-[11px] text-[#9C9590]">Hover to upload a new photo. PNG or JPG recommended.</p>
+                  <p className="text-xs text-[#33443B] font-medium">Profile photo</p>
+                  <p className="text-xs text-[#526158]">Hover to upload a new photo. PNG or JPG recommended.</p>
                   <div className="flex gap-3">
                     {profilePreview && (
-                      <button type="button" onClick={() => { setProfilePreview(null); setProfileFile(null); }} className="text-[10px] text-red-400 hover:text-red-300 transition-colors">
+                      <button type="button" onClick={() => { setProfilePreview(null); setProfileFile(null); }} className="text-xs text-red-400 hover:text-red-300 transition-colors">
                         Discard new photo
                       </button>
                     )}
                     {existingProfile && !profilePreview && (
-                      <button type="button" onClick={() => setExistingProfile(null)} className="text-[10px] text-red-400 hover:text-red-300 transition-colors">
+                      <button type="button" onClick={() => setExistingProfile(null)} className="text-xs text-red-400 hover:text-red-300 transition-colors">
                         Remove photo
                       </button>
                     )}
                   </div>
                   {driverMeta?.createdAt && (
-                    <p className="text-[10px] text-[#9C9590]">
+                    <p className="text-xs text-[#526158]">
                       Registered {new Date(driverMeta.createdAt).toLocaleDateString("en-NG", { day: "2-digit", month: "short", year: "numeric" })}
                     </p>
                   )}
@@ -604,8 +372,8 @@ export default function EditDriverPage() {
             </div>
 
             {/* ── Section 2: License ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Driver's License</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-5">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Driver's License</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="License Number">
@@ -619,7 +387,7 @@ export default function EditDriverPage() {
                     onSelectISO={(iso) => setValue("licenseExp", iso, { shouldValidate: true })}
                   />
                   {errors.licenseExp && (
-                    <p className="text-[10px] text-red-400 mt-1">{errors.licenseExp.message}</p>
+                    <p className="text-xs text-red-400 mt-1">{errors.licenseExp.message}</p>
                   )}
                   {/* Live expiry status */}
                   {licenseExpValue && (
@@ -640,8 +408,8 @@ export default function EditDriverPage() {
             </div>
 
             {/* ── Section 3: Bank details ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Bank Details</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Bank Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Field label="Bank Name">
                   <TextInput {...register("bank")} placeholder="e.g. GTBank" />
@@ -656,8 +424,8 @@ export default function EditDriverPage() {
             </div>
 
             {/* ── Section 4: Documents ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Supporting Documents</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Supporting Documents</h2>
               <FileTile
                 label="Guarantor Form"
                 icon="📄"
@@ -674,7 +442,7 @@ export default function EditDriverPage() {
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-[10px] text-amber-400 bg-amber-900/10 border border-amber-700/30 rounded-lg px-3 py-2"
+                className="flex items-center gap-2 text-xs text-amber-400 bg-amber-900/10 border border-amber-700/30 rounded-lg px-3 py-2"
               >
                 <span>●</span> You have unsaved changes
               </motion.div>
@@ -685,7 +453,7 @@ export default function EditDriverPage() {
               <button
                 type="submit"
                 disabled={submitLoading}
-                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#1C1917] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#17221D] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {submitLoading && <div className="w-3.5 h-3.5 border-2 border-[#0D1117] border-t-transparent rounded-full animate-spin" />}
                 {submitLoading ? "Saving…" : "Save Changes"}
@@ -693,14 +461,14 @@ export default function EditDriverPage() {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="px-6 py-2.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => router.push(`/drivers/capture-fingerprint/${id}`)}
-                className="ml-auto px-4 py-2.5 rounded-lg text-xs border border-[#B8860B]/30 text-[#B8860B] hover:bg-[#B8860B]/10 transition-colors"
+                className="ml-auto px-4 py-2.5 rounded-lg text-xs border border-[#B8860B]/30 text-brand-accent-foreground hover:bg-[#B8860B]/10 transition-colors"
               >
                 🖐 Re-enroll Fingerprint
               </button>

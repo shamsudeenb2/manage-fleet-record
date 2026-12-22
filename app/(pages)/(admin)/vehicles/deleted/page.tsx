@@ -25,11 +25,11 @@ type DeletedVehicle = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const FUEL_STYLES: Record<string, string> = {
-  DIESEL:   "bg-[#B8860B]/20 text-[#B8860B] border border-[#B8860B]/30",
+  DIESEL:   "bg-[#B8860B]/20 text-brand-accent-foreground border border-[#B8860B]/30",
   PETROL:   "bg-[#3E6B8C]/20 text-sky-400 border border-[#3E6B8C]/30",
   CNG:      "bg-[#5C9669]/20 text-emerald-400 border border-[#5C9669]/30",
   ELECTRIC: "bg-[#7B4E8C]/20 text-purple-400 border border-[#7B4E8C]/30",
-  OTHER:    "bg-zinc-700/30 text-[#6B6560] border border-zinc-600/30",
+  OTHER:    "bg-zinc-700/30 text-[#526158] border border-zinc-600/30",
 };
 
 const FUEL_ICONS: Record<string, string> = {
@@ -73,7 +73,7 @@ function ConfirmRestoreButton({ onConfirm, loading }: {
 
   return (
     <div className="flex items-center gap-1">
-      <span className="text-[10px] text-[#9C9590]">Restore?</span>
+      <span className="text-xs text-[#526158]">Restore?</span>
       <button
         onClick={handle}
         disabled={loading}
@@ -86,8 +86,8 @@ function ConfirmRestoreButton({ onConfirm, loading }: {
       </button>
       <button
         onClick={() => setPhase("idle")}
-        className="px-2 py-1 rounded text-xs border border-white/10 text-[#9C9590]
-          hover:text-[#2C2825] transition-colors"
+        className="px-2 py-1 rounded text-xs border border-white/10 text-[#526158]
+          hover:text-[#33443B] transition-colors"
       >
         No
       </button>
@@ -161,26 +161,26 @@ export default function DeletedVehiclesPage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]"
-        style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]"
+        >
 
         {/* ── HEADER ──────────────────────────────────────────────────────── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur sticky top-0 z-30">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center gap-4">
             <button onClick={() => router.push("/vehicles")}
-              className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg leading-none">←</button>
+              className="text-[#526158] hover:text-[#17221D] transition-colors text-lg leading-none">←</button>
             <div className="flex-1">
               <h1 className="text-base font-bold tracking-wider flex items-center gap-2">
                 <span className="text-red-400">🗑</span> Deleted Vehicles
               </h1>
-              <p className="text-xs text-[#9C9590] mt-0.5">
+              <p className="text-xs text-[#526158] mt-0.5">
                 {total} vehicle{total !== 1 ? "s" : ""} soft-deleted · Admin only
               </p>
             </div>
             <button
               onClick={() => router.push("/vehicles")}
-              className="px-4 py-2 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560]
-                hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+              className="px-4 py-2 rounded-lg text-xs border border-[#DCE5E0] text-[#526158]
+                hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
             >
               ← Active Vehicles
             </button>
@@ -189,16 +189,16 @@ export default function DeletedVehiclesPage() {
           {/* Search bar */}
           <div className="max-w-7xl mx-auto px-6 pb-3">
             <div className="relative max-w-xs">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9C9590] text-xs">🔍</span>
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#526158] text-xs">🔍</span>
               <input
                 type="text" value={q} onChange={(e) => setQ(e.target.value)}
                 placeholder="Search plate, VIN or CAP no…"
-                className="w-full bg-white border border-[#E8E2D9] rounded-lg pl-7 pr-7 py-1.5
-                  text-xs text-[#2C2825] placeholder-[#B0AAA4] focus:outline-none focus:border-[#B8860B]/40"
+                className="w-full bg-white border border-[#DCE5E0] rounded-lg pl-7 pr-7 py-1.5
+                  text-xs text-[#33443B] placeholder-[#526158] focus:outline-none focus:border-[#B8860B]/40"
               />
               {q && (
                 <button onClick={() => setQ("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9C9590] hover:text-[#2C2825]">✕</button>
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#526158] hover:text-[#33443B]">✕</button>
               )}
             </div>
           </div>
@@ -211,10 +211,10 @@ export default function DeletedVehiclesPage() {
             flex items-start gap-3">
             <span className="text-amber-400 text-base mt-0.5">⚠</span>
             <div>
-              <p className="text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-0.5">
+              <p className="text-xs font-bold text-amber-300 uppercase tracking-wider mb-0.5">
                 Soft-deleted records
               </p>
-              <p className="text-[10px] text-[#9C9590] leading-relaxed">
+              <p className="text-xs text-[#526158] leading-relaxed">
                 These vehicles were soft-deleted and are hidden from all active fleet views.
                 All trips, maintenance records, and driver history linked to them are preserved.
                 Restoring a vehicle makes it fully active again. Only admins can restore vehicles.
@@ -237,25 +237,25 @@ export default function DeletedVehiclesPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="relative bg-white border border-[#E8E2D9] rounded-xl p-4 overflow-hidden"
+                className="relative bg-white border border-[#DCE5E0] rounded-xl p-4 overflow-hidden"
               >
                 <div className="absolute inset-0 opacity-10 pointer-events-none"
                   style={{ background: `radial-gradient(circle at 80% 20%, ${s.accent} 0%, transparent 70%)` }} />
                 <div className="relative">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs text-[#9C9590] uppercase tracking-wider">{s.label}</span>
+                    <span className="text-xs text-[#526158] uppercase tracking-wider">{s.label}</span>
                     <span>{s.icon}</span>
                   </div>
-                  <div className="text-2xl font-bold font-mono text-[#1C1917]">{s.value}</div>
+                  <div className="text-2xl font-bold font-mono text-[#17221D]">{s.value}</div>
                 </div>
               </motion.div>
             ))}
           </div>
 
           {/* ── TABLE ────────────────────────────────────────────────────── */}
-          <div className="bg-white border border-[#E8E2D9] rounded-xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#E8E2D9] flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-widest text-[#6B6560]">
+          <div className="bg-white border border-[#DCE5E0] rounded-xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#DCE5E0] flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#526158]">
                 {items.length} result{items.length !== 1 ? "s" : ""}
                 {q && ` for "${q}"`}
               </span>
@@ -274,10 +274,10 @@ export default function DeletedVehiclesPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-[#E8E2D9]">
+                    <tr className="border-b border-[#DCE5E0]">
                       {["Vehicle", "Plate / CAP", "Year & VIN", "Fuel", "Odometer", "Deleted", "Actions"].map((h) => (
                         <th key={h}
-                          className="text-left py-3 px-5 text-[#9C9590] font-semibold uppercase
+                          className="text-left py-3 px-5 text-[#526158] font-semibold uppercase
                             tracking-wider whitespace-nowrap">
                           {h}
                         </th>
@@ -300,49 +300,49 @@ export default function DeletedVehiclesPage() {
                             <div className="flex items-center gap-3">
                               <div
                                 className="w-9 h-9 rounded-lg border border-white/10 flex-shrink-0
-                                  bg-[#F8F6F1] bg-center bg-cover opacity-60"
+                                  bg-[#F3F6F4] bg-center bg-cover opacity-60"
                                 style={{ backgroundImage: v.vehicleImg ? `url(${v.vehicleImg})` : undefined }}
                               >
                                 {!v.vehicleImg && (
-                                  <div className="w-full h-full flex items-center justify-center text-[#9C9590] text-base rounded-lg">
+                                  <div className="w-full h-full flex items-center justify-center text-[#526158] text-base rounded-lg">
                                     🚛
                                   </div>
                                 )}
                               </div>
                               <div>
-                                <div className="font-medium text-[#6B6560]">
+                                <div className="font-medium text-[#526158]">
                                   {[v.make, v.model].filter(Boolean).join(" ") || "Unknown"}
                                 </div>
-                                <div className="text-[#B0AAA4] text-[10px]">Added {fmt(v.createdAt)}</div>
+                                <div className="text-[#526158] text-xs">Added {fmt(v.createdAt)}</div>
                               </div>
                             </div>
                           </td>
 
                           {/* Plate / CAP */}
                           <td className="py-3.5 px-5">
-                            <div className="font-mono text-[#6B6560] font-semibold line-through decoration-red-700/50">
+                            <div className="font-mono text-[#526158] font-semibold line-through decoration-red-700/50">
                               {v.plateNumber}
                             </div>
-                            <div className="text-[#9C9590] text-[10px] mt-0.5">{v.cap_no}</div>
+                            <div className="text-[#526158] text-xs mt-0.5">{v.cap_no}</div>
                           </td>
 
                           {/* Year + VIN */}
                           <td className="py-3.5 px-5">
-                            <div className="text-[#9C9590]">{v.year ?? "—"}</div>
-                            {v.vin && <div className="text-[#B0AAA4] text-[10px] font-mono mt-0.5">{v.vin}</div>}
+                            <div className="text-[#526158]">{v.year ?? "—"}</div>
+                            {v.vin && <div className="text-[#526158] text-xs font-mono mt-0.5">{v.vin}</div>}
                           </td>
 
                           {/* Fuel */}
                           <td className="py-3.5 px-5">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded
-                              text-[10px] font-bold uppercase tracking-wider opacity-70
+                              text-xs font-bold uppercase tracking-wider opacity-70
                               ${FUEL_STYLES[v.fuelType] ?? FUEL_STYLES.OTHER}`}>
                               {FUEL_ICONS[v.fuelType]} {v.fuelType}
                             </span>
                           </td>
 
                           {/* Odometer */}
-                          <td className="py-3.5 px-5 font-mono text-[#9C9590]">
+                          <td className="py-3.5 px-5 font-mono text-[#526158]">
                             {v.currentOdo != null
                               ? `${Number(v.currentOdo).toLocaleString("en-NG")} km`
                               : "—"}
@@ -350,8 +350,8 @@ export default function DeletedVehiclesPage() {
 
                           {/* Deleted */}
                           <td className="py-3.5 px-5">
-                            <div className="text-red-400 font-bold text-[10px]">{timeAgo(v.deletedAt)}</div>
-                            <div className="text-[#B0AAA4] text-[10px] font-mono">{fmt(v.deletedAt)}</div>
+                            <div className="text-red-400 font-bold text-xs">{timeAgo(v.deletedAt)}</div>
+                            <div className="text-[#526158] text-xs font-mono">{fmt(v.deletedAt)}</div>
                           </td>
 
                           {/* Actions */}
@@ -370,8 +370,8 @@ export default function DeletedVehiclesPage() {
                         <td colSpan={7} className="py-20 text-center">
                           <div className="space-y-2">
                             <p className="text-3xl">✅</p>
-                            <p className="text-[#9C9590] text-sm font-bold">No deleted vehicles</p>
-                            <p className="text-[#B0AAA4] text-xs">
+                            <p className="text-[#526158] text-sm font-bold">No deleted vehicles</p>
+                            <p className="text-[#526158] text-xs">
                               {q ? `No results for "${q}"` : "All vehicles are currently active"}
                             </p>
                           </div>
@@ -385,16 +385,16 @@ export default function DeletedVehiclesPage() {
 
             {/* ── PAGINATION ── */}
             {totalPages > 1 && (
-              <div className="px-5 py-3 border-t border-[#E8E2D9] flex items-center justify-between">
-                <span className="text-xs text-[#9C9590] font-mono">
+              <div className="px-5 py-3 border-t border-[#DCE5E0] flex items-center justify-between">
+                <span className="text-xs text-[#526158] font-mono">
                   Page {page} of {totalPages} · {total} deleted
                 </span>
                 <div className="flex items-center gap-1">
                   <button
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-2.5 py-1 rounded text-xs border border-[#E8E2D9] text-[#9C9590]
-                      hover:text-[#2C2825] disabled:opacity-30 transition-colors"
+                    className="px-2.5 py-1 rounded text-xs border border-[#DCE5E0] text-[#526158]
+                      hover:text-[#33443B] disabled:opacity-30 transition-colors"
                   >
                     ← Prev
                   </button>
@@ -406,7 +406,7 @@ export default function DeletedVehiclesPage() {
                         className={`w-7 h-7 rounded text-xs font-mono transition-colors ${
                           p === page
                             ? "bg-[#B8860B] text-[#0D1117] font-bold"
-                            : "border border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825]"
+                            : "border border-[#DCE5E0] text-[#526158] hover:text-[#33443B]"
                         }`}>
                         {p}
                       </button>
@@ -415,8 +415,8 @@ export default function DeletedVehiclesPage() {
                   <button
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-2.5 py-1 rounded text-xs border border-[#E8E2D9] text-[#9C9590]
-                      hover:text-[#2C2825] disabled:opacity-30 transition-colors"
+                    className="px-2.5 py-1 rounded text-xs border border-[#DCE5E0] text-[#526158]
+                      hover:text-[#33443B] disabled:opacity-30 transition-colors"
                   >
                     Next →
                   </button>

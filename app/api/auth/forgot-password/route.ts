@@ -1,13 +1,20 @@
 // src/app/api/auth/forgot-password/route.ts
 import { NextResponse } from "next/server";
 import prisma  from "@/components/lib/db";
+import { z } from "zod";
 import { generateTokenHex, hashToken } from "@/app/lib/token";
 import { sendResetPasswordEmail } from "@/app/lib/mailer";
+import { parseJson } from "@/app/api/_lib/route-utils";
+
+const ForgotSchema = z.object({
+  email: z.string().email("Invalid email"),
+});
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => ({}));
-    const email = (body?.email ?? "").toString().trim().toLowerCase();
+    const parsed = await parseJson(req, ForgotSchema);
+    if (parsed.response) return parsed.response;
+    const email = parsed.data.email.trim().toLowerCase();
 
     // Always respond with 200 to avoid revealing whether email exists.
     if (!email) {

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import  prisma  from "@/components/lib/db";
-import { getServerSession } from "next-auth";
-import  {getSession}  from "@/app/config/auth";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
 
 export async function GET(req: Request) {
   try {
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
     const url = new URL(req.url);
     // const available = url.searchParams.get("available"); 
     const available ="true"
@@ -26,9 +26,8 @@ export async function GET(req: Request) {
     });
 
     return NextResponse.json({ ok: true, drivers }, { status: 200 });
-  } catch (err) {
-    console.error("GET /api/drivers error:", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "GET /api/drivers error:");
   }
 }
 

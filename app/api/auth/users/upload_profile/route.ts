@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     if (!file) {
@@ -29,8 +32,7 @@ export async function POST(req: Request) {
     const publicUrl = `/uploads/${safeName}`;
 
     return NextResponse.json({ ok: true, url: publicUrl }, { status: 200 });
-  } catch (err) {
-    console.error("Upload error:", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "Upload error:");
   }
 }

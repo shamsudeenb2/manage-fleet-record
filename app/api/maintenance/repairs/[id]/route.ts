@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/components/lib/db";
 import { z } from "zod";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const STATUSES   = ["OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
 const PRIORITIES = ["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const;
@@ -32,8 +32,8 @@ type Ctx =  { params: Promise<{ id: string }> } ;
 // ── GET single repair ─────────────────────────────────────────────────────────
 export async function GET(_req: Request, { params }: Ctx) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const {id} = await params
     const repair = await prisma.repair.findUnique({
@@ -52,19 +52,16 @@ export async function GET(_req: Request, { params }: Ctx) {
     if (!repair) return NextResponse.json({ ok: false, message: "Repair not found" }, { status: 404 });
 
     return NextResponse.json({ ok: true, repair });
-  } catch (err: any) {
-    console.error("[repair GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[repair GET]");
   }
 }
 
 // ── PATCH: Update repair ──────────────────────────────────────────────────────
 export async function PATCH(req: Request, { params }: Ctx) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
 
     const {id} = await params
     const existing = await prisma.repair.findUnique({
@@ -73,11 +70,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
     });
     if (!existing) return NextResponse.json({ ok: false, message: "Repair not found" }, { status: 404 });
 
-    const body   = await req.json().catch(() => ({}));
-    const parsed = UpdateRepairSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ ok: false, errors: parsed.error.format(), message: "Validation failed" }, { status: 400 });
-    }
+    const parsed = await parseJson(req, UpdateRepairSchema);
+    if (parsed.response) return parsed.response;
 
     const d = parsed.data;
 
@@ -121,19 +115,16 @@ export async function PATCH(req: Request, { params }: Ctx) {
     });
 
     return NextResponse.json({ ok: true, repair });
-  } catch (err: any) {
-    console.error("[repair PATCH]", err);
-    return NextResponse.json({ ok: false, message: err?.message ?? "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[repair PATCH]");
   }
 }
 
 // ── DELETE: Soft-delete repair ────────────────────────────────────────────────
 export async function DELETE(_req: Request, { params }: Ctx) {
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
 
     const {id} = await params
     const existing = await prisma.repair.findUnique({
@@ -155,8 +146,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     ]);
 
     return NextResponse.json({ ok: true, message: "Repair deleted" });
-  } catch (err: any) {
-    console.error("[repair DELETE]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[repair DELETE]");
   }
 }

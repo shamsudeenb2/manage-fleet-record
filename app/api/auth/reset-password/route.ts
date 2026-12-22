@@ -4,6 +4,7 @@ import { z } from "zod";
 import prisma from "@/components/lib/db";
 import { hashToken } from "@/app/lib/token";
 import { hashPassword } from "@/app/lib/auth";
+import { handleApiError, parseJson } from "@/app/api/_lib/route-utils";
 
 const ResetSchema = z.object({
   token: z.string().min(1),
@@ -18,15 +19,9 @@ const ResetSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => ({}));
-    const parse = ResetSchema.safeParse(body);
-    if (!parse.success) {
-      return NextResponse.json(
-        { ok: false, errors: parse.error.format() },
-        { status: 400 }
-      );
-    }
-    const { token, password } = parse.data;
+    const parsed = await parseJson(req, ResetSchema);
+    if (parsed.response) return parsed.response;
+    const { token, password } = parsed.data;
 
     // Hash token exactly as stored
     const hashed = hashToken(token);
@@ -71,8 +66,7 @@ export async function POST(req: Request) {
 
     // Optionally: revoke existing sessions (if you have session table or JWTs you can enforce check with passwordChangedAt in callbacks)
     return NextResponse.json({ ok: true }, { status: 200 });
-  } catch (err) {
-    console.error("reset-password error:", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "reset-password error:");
   }
 }

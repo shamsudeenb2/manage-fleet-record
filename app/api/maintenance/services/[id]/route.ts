@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import prisma           from "@/components/lib/db";
 import { z }            from "zod";
-import { getSession }   from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const SERVICE_TYPES = [
   "OIL_CHANGE",
@@ -44,10 +44,8 @@ type Ctx ={ params: Promise<{ id: string }> } ;
 // ─── GET: Single service ──────────────────────────────────────────────────────
 export async function GET(_req: Request, { params }: Ctx) {
   try {
-    const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const {id} = await params
 
@@ -64,9 +62,8 @@ export async function GET(_req: Request, { params }: Ctx) {
     }
 
     return NextResponse.json({ ok: true, service });
-  } catch (err: any) {
-    console.error("[service GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[service GET]");
   }
 }
 
@@ -81,11 +78,8 @@ export async function GET(_req: Request, { params }: Ctx) {
 export async function PATCH(req: Request, { params }: Ctx) {
   
   try {
-    
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
 
      const {id} = await params
     // Fetch existing record — we need current costs to re-derive totalCost
@@ -107,15 +101,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
       return NextResponse.json({ ok: false, message: "Service not found" }, { status: 404 });
     }
 
-    const body   = await req.json().catch(() => ({}));
-    const parsed = UpdateServiceSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, UpdateServiceSchema);
+    if (parsed.response) return parsed.response;
 
     const d = parsed.data;
 
@@ -183,12 +170,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
     }
 
     return NextResponse.json({ ok: true, service });
-  } catch (err: any) {
-    console.error("[service PATCH]", err);
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[service PATCH]");
   }
 }
 
@@ -196,10 +179,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
 export async function DELETE(_req: Request, { params }: Ctx) {
 
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
     const {id}= await params
     const existing = await prisma.service.findUnique({
       where:  { id: id, deletedAt: null },
@@ -216,8 +197,7 @@ export async function DELETE(_req: Request, { params }: Ctx) {
     });
 
     return NextResponse.json({ ok: true, message: "Service deleted" });
-  } catch (err: any) {
-    console.error("[service DELETE]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[service DELETE]");
   }
 }

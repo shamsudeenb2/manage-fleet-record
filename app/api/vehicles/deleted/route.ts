@@ -1,7 +1,7 @@
 // src/app/api/vehicles/deleted/route.ts
 import {NextRequest, NextResponse } from "next/server";
 import prisma           from "@/components/lib/db";
-import { getSession }   from "@/app/config/auth";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
 
 // ─── GET: List soft-deleted vehicles (Admin only) ─────────────────────────────
 //
@@ -12,10 +12,8 @@ import { getSession }   from "@/app/config/auth";
 //
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized — admin only" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const { searchParams } = new URL(req.url);
     const page   = Math.max(1, parseInt(searchParams.get("page")  ?? "1", 10));
@@ -66,8 +64,7 @@ export async function GET(req: NextRequest) {
     ]);
 
     return NextResponse.json({ ok: true, items, total, page, limit });
-  } catch (err: any) {
-    console.error("[vehicles/deleted GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[vehicles/deleted GET]");
   }
 }

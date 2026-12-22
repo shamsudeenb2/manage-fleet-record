@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import prisma           from "@/components/lib/db";
 import { z }            from "zod";
-import { getSession }   from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 // ─── Constants (match create form + schema.prisma) ───────────────────────────
 const CATEGORIES = [
@@ -94,10 +94,8 @@ export async function updateRepairPartsCostRollup(repairId: string) {
 //
 export async function GET(req: Request) {
   try {
-    const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const url       = new URL(req.url);
     const page      = Math.max(1, Number(url.searchParams.get("page")  ?? 1));
@@ -148,9 +146,8 @@ export async function GET(req: Request) {
       { ok: true, items, total, page, limit, pages: Math.ceil(total / limit) },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[parts GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[parts GET]");
   }
 }
 
@@ -168,20 +165,11 @@ export async function GET(req: Request) {
 //
 export async function POST(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "MANAGER");
+    if (auth.response) return auth.response;
 
-    const body   = await req.json().catch(() => ({}));
-    const parsed = CreatePartSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, CreatePartSchema);
+    if (parsed.response) return parsed.response;
 
     const d = parsed.data;
 
@@ -233,11 +221,7 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ ok: true, part }, { status: 201 });
-  } catch (err: any) {
-    console.error("[parts POST]", err);
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[parts POST]");
   }
 }

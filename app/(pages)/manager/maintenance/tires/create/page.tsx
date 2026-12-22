@@ -63,7 +63,7 @@ const POSITION_META: Record<string, { label: string; short: string; desc: string
 const STATUS_META: Record<string, { color: string; icon: string; desc: string }> = {
   FITTED:    { color: "text-emerald-400", icon: "✓", desc: "Currently on the vehicle" },
   REPLACED:  { color: "text-sky-400",    icon: "↺", desc: "Removed and replaced" },
-  RETREADED: { color: "text-[#B8860B]",  icon: "⟳", desc: "Sent for retreading" },
+  RETREADED: { color: "text-brand-accent-foreground",  icon: "⟳", desc: "Sent for retreading" },
   SCRAPPED:  { color: "text-red-400",    icon: "✕", desc: "Written off / disposed" },
 };
 
@@ -73,28 +73,28 @@ function Field({ label, error, children, hint, required }: {
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-widest text-[#6B6560]">
+      <label className="block text-xs font-semibold uppercase tracking-widest text-[#526158]">
         {label}{required && <span className="text-red-400 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && !error && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
-      {error && <p className="text-[10px] text-red-400">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#526158]">{hint}</p>}
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
 
 function TextInput({ error, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { error?: boolean }) {
   return (
-    <input {...props} className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none transition-colors ${
-      error ? "border-red-700/60 focus:border-red-500" : "border-[#E8E2D9] focus:border-[#B8860B]/50"
+    <input {...props} className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none transition-colors ${
+      error ? "border-red-700/60 focus:border-red-500" : "border-[#DCE5E0] focus:border-[#B8860B]/50"
     }`} />
   );
 }
 
 function SelectInput({ error, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { error?: boolean }) {
   return (
-    <select {...props} className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] focus:outline-none transition-colors appearance-none ${
-      error ? "border-red-700/60 focus:border-red-500" : "border-[#E8E2D9] focus:border-[#B8860B]/50"
+    <select {...props} className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] focus:outline-none transition-colors appearance-none ${
+      error ? "border-red-700/60 focus:border-red-500" : "border-[#DCE5E0] focus:border-[#B8860B]/50"
     }`}>{children}</select>
   );
 }
@@ -122,32 +122,32 @@ function AxleDiagram({ selected, onSelect }: {
   ];
 
   return (
-    <div className="bg-[#F8F6F1] rounded-xl border border-[#E8E2D9] p-4">
-      <p className="text-[10px] text-[#9C9590] mb-3 uppercase tracking-wider">Click position on truck diagram</p>
+    <div className="bg-[#F3F6F4] rounded-xl border border-[#DCE5E0] p-4">
+      <p className="text-xs text-[#526158] mb-3 uppercase tracking-wider">Click position on truck diagram</p>
       {/* Simple CSS grid diagram */}
       <div className="flex flex-col items-center gap-2">
         {/* Steer axle */}
-        <div className="text-[10px] text-[#9C9590] self-start pl-2">Steer Axle</div>
+        <div className="text-xs text-[#526158] self-start pl-2">Steer Axle</div>
         <div className="flex items-center gap-2">
           <TireSlot slot={slots[0]} selected={selected} onSelect={onSelect} />
-          <div className="w-24 h-3 bg-[#EBEBEB] border border-[#E8E2D9] rounded flex items-center justify-center"><div className="w-2 h-2 rounded-full bg-white/10" /></div>
+          <div className="w-24 h-3 bg-[#E8EFEB] border border-[#DCE5E0] rounded flex items-center justify-center"><div className="w-2 h-2 rounded-full bg-white/10" /></div>
           <TireSlot slot={slots[1]} selected={selected} onSelect={onSelect} />
         </div>
         {/* Chassis */}
         <div className="w-0.5 h-6 bg-white/[0.06]" />
         {/* Drive axle */}
-        <div className="text-[10px] text-[#9C9590] self-start pl-2">Drive Axle</div>
+        <div className="text-xs text-[#526158] self-start pl-2">Drive Axle</div>
         <div className="flex items-center gap-1">
           <TireSlot slot={slots[3]} selected={selected} onSelect={onSelect} />
           <TireSlot slot={slots[2]} selected={selected} onSelect={onSelect} />
-          <div className="w-20 h-3 bg-[#EBEBEB] border border-[#E8E2D9] rounded" />
+          <div className="w-20 h-3 bg-[#E8EFEB] border border-[#DCE5E0] rounded" />
           <TireSlot slot={slots[4]} selected={selected} onSelect={onSelect} />
           <TireSlot slot={slots[5]} selected={selected} onSelect={onSelect} />
         </div>
         <div className="flex items-center gap-1">
           <TireSlot slot={slots[7]} selected={selected} onSelect={onSelect} />
           <TireSlot slot={slots[6]} selected={selected} onSelect={onSelect} />
-          <div className="w-20 h-3 bg-[#EBEBEB] border border-[#E8E2D9] rounded" />
+          <div className="w-20 h-3 bg-[#E8EFEB] border border-[#DCE5E0] rounded" />
           <TireSlot slot={slots[9]} selected={selected} onSelect={onSelect} />
           <TireSlot slot={slots[8]} selected={selected} onSelect={onSelect} />
         </div>
@@ -159,7 +159,7 @@ function AxleDiagram({ selected, onSelect }: {
         </div>
       </div>
       {/* Selected label */}
-      <p className="text-[10px] text-[#B8860B] font-mono mt-3 text-center">
+      <p className="text-xs text-brand-accent-foreground font-mono mt-3 text-center">
         Selected: {POSITION_META[selected]?.label ?? "—"} · {POSITION_META[selected]?.desc}
       </p>
     </div>
@@ -174,10 +174,10 @@ function TireSlot({ slot, selected, onSelect }: {
   const active = selected === slot.pos;
   return (
     <button type="button" onClick={() => onSelect(slot.pos)}
-      className={`w-10 h-14 rounded border-2 text-[10px] font-bold transition-all flex items-center justify-center ${
+      className={`w-10 h-14 rounded border-2 text-xs font-bold transition-all flex items-center justify-center ${
         active
-          ? "border-[#B8860B] bg-[#B8860B]/20 text-[#B8860B]"
-          : "border-white/[0.10] bg-white/[0.03] text-[#9C9590] hover:border-white/30 hover:text-[#6B6560]"
+          ? "border-[#B8860B] bg-[#B8860B]/20 text-brand-accent-foreground"
+          : "border-white/[0.10] bg-white/[0.03] text-[#526158] hover:border-white/30 hover:text-[#526158]"
       }`}>
       {slot.label}
     </button>
@@ -188,13 +188,13 @@ function TireSlot({ slot, selected, onSelect }: {
 function LifePreview({ expected }: { expected?: number | null }) {
   if (!expected) return null;
   return (
-    <div className="flex items-center gap-3 bg-[#F8F6F1] rounded-lg px-3 py-2 border border-[#EDE8E0]">
-      <div className="text-[10px] text-[#9C9590]">Expected life</div>
-      <div className="font-mono text-[#2C2825] text-xs">{expected.toLocaleString("en-NG")} km</div>
+    <div className="flex items-center gap-3 bg-[#F3F6F4] rounded-lg px-3 py-2 border border-[#E3EAE6]">
+      <div className="text-xs text-[#526158]">Expected life</div>
+      <div className="font-mono text-[#33443B] text-xs">{expected.toLocaleString("en-NG")} km</div>
       <div className="flex-1 h-1.5 bg-white/[0.06] rounded-full">
         <div className="h-full rounded-full bg-[#5C9669] w-0" />
       </div>
-      <div className="text-[10px] text-[#9C9590]">0%</div>
+      <div className="text-xs text-[#526158]">0%</div>
     </div>
   );
 }
@@ -281,15 +281,15 @@ export default function CreateTirePage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]" style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]" >
 
         {/* Header */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur sticky top-0 z-30">
           <div className="max-w-3xl mx-auto px-6 py-4 flex items-center gap-4">
-            <button onClick={() => router.back()} className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg">←</button>
+            <button onClick={() => router.back()} className="text-[#526158] hover:text-[#17221D] transition-colors text-lg">←</button>
             <div>
               <h1 className="text-base font-bold tracking-wider">Log Tire</h1>
-              <p className="text-xs text-[#9C9590] mt-0.5">Record a tire fitment, replacement or disposal</p>
+              <p className="text-xs text-[#526158] mt-0.5">Record a tire fitment, replacement or disposal</p>
             </div>
           </div>
         </div>
@@ -301,8 +301,8 @@ export default function CreateTirePage() {
           >
 
             {/* ── Section 1: Vehicle ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Vehicle</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Vehicle</h2>
               <Field label="Vehicle" error={(errors.vehicleId as any)?.message} required>
                 <SelectInput {...register("vehicleId")} error={!!errors.vehicleId}>
                   <option value="">— Select vehicle —</option>
@@ -314,8 +314,8 @@ export default function CreateTirePage() {
             </div>
 
             {/* ── Section 2: Tire Info ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Tire Details</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Tire Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Brand" hint="e.g. Michelin, Bridgestone, Toyo, Dunlop">
                   <TextInput {...register("brand")} placeholder="Brand name" />
@@ -337,8 +337,8 @@ export default function CreateTirePage() {
             </div>
 
             {/* ── Section 3: Position (axle diagram) ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Axle Position</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Axle Position</h2>
               <AxleDiagram
                 selected={position}
                 onSelect={pos => setValue("position", pos, { shouldDirty: true })}
@@ -347,26 +347,26 @@ export default function CreateTirePage() {
             </div>
 
             {/* ── Section 4: Status ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Status</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Status</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {STATUSES.map(s => (
                   <button key={s} type="button"
                     onClick={() => setValue("status", s, { shouldDirty: true })}
                     className={`p-3 rounded-xl border text-center transition-all ${
-                      status === s ? "border-[#B8860B] bg-[#B8860B]/10" : "border-[#E8E2D9] hover:border-[#B8860B]/30"
+                      status === s ? "border-[#B8860B] bg-[#B8860B]/10" : "border-[#DCE5E0] hover:border-[#B8860B]/30"
                     }`}>
                     <div className={`text-lg ${STATUS_META[s].color}`}>{STATUS_META[s].icon}</div>
-                    <div className={`text-xs font-bold mt-1 ${status === s ? "text-[#B8860B]" : "text-[#6B6560]"}`}>{s}</div>
-                    <div className="text-[10px] text-[#9C9590] mt-0.5 leading-tight">{STATUS_META[s].desc}</div>
+                    <div className={`text-xs font-bold mt-1 ${status === s ? "text-brand-accent-foreground" : "text-[#526158]"}`}>{s}</div>
+                    <div className="text-xs text-[#526158] mt-0.5 leading-tight">{STATUS_META[s].desc}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* ── Section 5: Odometer & Tread ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Odometer & Tread</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Odometer & Tread</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Odometer at Fitting (km)" hint="Auto-filled from vehicle current ODO">
                   <TextInput
@@ -384,11 +384,11 @@ export default function CreateTirePage() {
 
               {/* km covered live preview */}
               {kmCoveredPreview !== null && (
-                <div className="flex items-center gap-3 bg-[#F8F6F1] rounded-lg px-3 py-2 border border-[#B8860B]/20">
-                  <span className="text-[10px] text-[#9C9590]">km covered</span>
-                  <span className="font-mono text-[#B8860B] font-bold text-sm">{kmCoveredPreview.toLocaleString("en-NG")} km</span>
+                <div className="flex items-center gap-3 bg-[#F3F6F4] rounded-lg px-3 py-2 border border-[#B8860B]/20">
+                  <span className="text-xs text-[#526158]">km covered</span>
+                  <span className="font-mono text-brand-accent-foreground font-bold text-sm">{kmCoveredPreview.toLocaleString("en-NG")} km</span>
                   {expectedLifeKm && (
-                    <span className="text-[10px] text-[#9C9590]">
+                    <span className="text-xs text-[#526158]">
                       · {Math.round((kmCoveredPreview / expectedLifeKm) * 100)}% of expected life
                     </span>
                   )}
@@ -413,8 +413,8 @@ export default function CreateTirePage() {
             </div>
 
             {/* ── Section 6: Cost, Supplier, Dates ── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Cost, Supplier & Dates</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Cost, Supplier & Dates</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Unit Cost per Tire (₦)">
                   <TextInput
@@ -441,7 +441,7 @@ export default function CreateTirePage() {
                 <textarea
                   {...register("notes")} rows={2}
                   placeholder="Any notes about this tire…"
-                  className="w-full bg-[#F8F6F1] border border-[#E8E2D9] rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none focus:border-[#B8860B]/50 resize-none"
+                  className="w-full bg-[#F3F6F4] border border-[#DCE5E0] rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none focus:border-[#B8860B]/50 resize-none"
                 />
               </Field>
             </div>
@@ -450,14 +450,14 @@ export default function CreateTirePage() {
             <div className="flex items-center gap-3 pb-10">
               <button
                 type="submit" disabled={loading}
-                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#1C1917] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 flex items-center gap-2"
+                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#17221D] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 flex items-center gap-2"
               >
                 {loading && <div className="w-3.5 h-3.5 border-2 border-[#0D1117] border-t-transparent rounded-full animate-spin" />}
                 {loading ? "Saving…" : "Log Tire"}
               </button>
               <button
                 type="button" onClick={() => router.back()}
-                className="px-6 py-2.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
               >
                 Cancel
               </button>

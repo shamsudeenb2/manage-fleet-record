@@ -3,7 +3,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/components/lib/db";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const UpdateVehicleSchema = z.object({
   vin: z.string().min(1).optional().nullable(),
@@ -29,13 +29,14 @@ const UpdateVehicleSchema = z.object({
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> } ) {
   try {
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
     const {id} = await params;
     const vehicle = await prisma.vehicle.findUnique({ where: { id: id }, include: { driver: true } });
     if (!vehicle) return NextResponse.json({ ok: false, message: "Not found" }, { status: 404 });
     return NextResponse.json({ ok: true, vehicle }, { status: 200 });
-  } catch (err) {
-    console.error(err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "app/api/vehicles/[id]/route.ts");
   }
 }
 
@@ -45,25 +46,13 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const session = await getSession();
-    if (
-      !session ||
-      !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)
-    ) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
-    const body = await req.json().catch(() => ({}));
-    const parsed = UpdateVehicleSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, UpdateVehicleSchema);
+    if (parsed.response) return parsed.response;
 
     const { assignDriverId, ...vehicleFields } = parsed.data;
 
@@ -160,18 +149,18 @@ export async function PATCH(
     });
 
     return NextResponse.json({ ok: true, vehicle: updated }, { status: 200 });
-  } catch (err: any) {
-    console.error("[vehicle PATCH]", err);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "";
 
     // Friendly error messages for known throws
     if (
-      err?.message?.includes("already assigned") ||
-      err?.message?.includes("not found")
+      message.includes("already assigned") ||
+      message.includes("not found")
     ) {
-      return NextResponse.json({ ok: false, message: err.message }, { status: 409 });
+      return NextResponse.json({ ok: false, message }, { status: 409 });
     }
 
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+    return handleApiError(error, "[vehicle PATCH]");
   }
 }
 
@@ -181,10 +170,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
@@ -218,8 +205,7 @@ export async function DELETE(
     });
 
     return NextResponse.json({ ok: true, message: "Vehicle deleted" }, { status: 200 });
-  } catch (err: any) {
-    console.error("[vehicle DELETE]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[vehicle DELETE]");
   }
 }

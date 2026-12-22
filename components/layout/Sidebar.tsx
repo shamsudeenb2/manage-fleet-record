@@ -115,17 +115,17 @@ export default function Sidebar() {
   const sidebarContent = (
     <div
       className="flex flex-col h-full"
-      style={{ fontFamily: "'DM Mono', 'Fira Mono', monospace" }}
+
     >
       {/* ── Logo ── */}
-      <div className="px-5 py-5 border-b border-[#E8E2D9]">
+      <div className="px-5 py-5 border-b border-[#DCE5E0]">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-[#B8860B] flex items-center justify-center flex-shrink-0">
-            <Truck className="w-4 h-4 text-[#1C1917]" />
+            <Truck className="w-4 h-4 text-[#17221D]" />
           </div>
           <div>
-            <div className="text-sm font-bold tracking-wider text-[#1C1917]">OGBE</div>
-            <div className="text-[10px] text-[#9C9590] uppercase tracking-widest">Trading Venture</div>
+            <div className="text-sm font-bold tracking-wider text-[#17221D]">OGBE</div>
+            <div className="text-xs text-[#526158] uppercase tracking-widest">Trading Venture</div>
           </div>
         </div>
       </div>
@@ -151,8 +151,8 @@ export default function Sidebar() {
                     onClick={() => toggleGroup(item.prefix)}
                     className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-left ${
                       active
-                        ? "bg-[#B8860B]/10 text-[#B8860B]"
-                        : "text-[#9C9590] hover:text-[#2C2825] hover:bg-[#EBEBEB]"
+                        ? "bg-[#B8860B]/10 text-brand-accent-foreground"
+                        : "text-[#526158] hover:text-[#33443B] hover:bg-[#E8EFEB]"
                     }`}
                   >
                     <item.icon className="w-4 h-4 flex-shrink-0" />
@@ -172,7 +172,7 @@ export default function Sidebar() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="overflow-hidden ml-7 mt-0.5 space-y-0.5 border-l border-[#E8E2D9] pl-3"
+                        className="overflow-hidden ml-7 mt-0.5 space-y-0.5 border-l border-[#DCE5E0] pl-3"
                       >
                         {item.children!.map((child) => {
                           const childActive = isActive(child.prefix);
@@ -183,8 +183,8 @@ export default function Sidebar() {
                               onClick={() => setOpen(false)}
                               className={`flex items-center gap-2 px-2 py-2 rounded-lg transition-all text-xs ${
                                 childActive
-                                  ? "text-[#B8860B] bg-[#B8860B]/10 font-semibold"
-                                  : "text-[#9C9590] hover:text-[#2C2825] hover:bg-[#EBEBEB]"
+                                  ? "text-brand-accent-foreground bg-[#B8860B]/10 font-semibold"
+                                  : "text-[#526158] hover:text-[#33443B] hover:bg-[#E8EFEB]"
                               }`}
                             >
                               {childActive && (
@@ -208,8 +208,8 @@ export default function Sidebar() {
                   onClick={() => setOpen(false)}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
                     active
-                      ? "bg-[#B8860B]/10 text-[#B8860B] font-semibold"
-                      : "text-[#9C9590] hover:text-[#2C2825] hover:bg-[#EBEBEB]"
+                      ? "bg-[#B8860B]/10 text-brand-accent-foreground font-semibold"
+                      : "text-[#526158] hover:text-[#33443B] hover:bg-[#E8EFEB]"
                   }`}
                 >
                   {/* Active indicator bar */}
@@ -224,27 +224,27 @@ export default function Sidebar() {
       </nav>
 
       {/* ── User card + Logout ── */}
-      <div className="px-3 pb-4 border-t border-[#E8E2D9] pt-4 space-y-1">
+      <div className="px-3 pb-4 border-t border-[#DCE5E0] pt-4 space-y-1">
         {/* User info */}
-        <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/[0.03] border border-[#EDE8E0] mb-2">
+        <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/[0.03] border border-[#E3EAE6] mb-2">
           <div
             className="w-8 h-8 rounded-full bg-[#B8860B]/20 border border-[#B8860B]/30 flex-shrink-0 flex items-center justify-center bg-center bg-cover"
             style={userImage ? { backgroundImage: `url(${userImage})` } : undefined}
           >
             {!userImage && (
-              <span className="text-[#B8860B] text-xs font-bold">{userName[0]?.toUpperCase()}</span>
+              <span className="text-brand-accent-foreground text-xs font-bold">{userName[0]?.toUpperCase()}</span>
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-[#2C2825] truncate">{userName}</p>
-            <p className="text-[10px] text-[#9C9590]">{ROLE_LABELS[currentRole]}</p>
+            <p className="text-xs font-semibold text-[#33443B] truncate">{userName}</p>
+            <p className="text-xs text-[#526158]">{ROLE_LABELS[currentRole]}</p>
           </div>
         </div>
 
         {/* Logout */}
         <button
           onClick={() => signOut({ callbackUrl: "/" })}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#9C9590] hover:text-red-400 hover:bg-red-900/10 transition-all"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#526158] hover:text-red-400 hover:bg-red-900/10 transition-all"
         >
           <div className="w-0.5 h-4 rounded-full flex-shrink-0 bg-transparent" />
           <LogOut className="w-4 h-4 flex-shrink-0" />
@@ -253,8 +253,8 @@ export default function Sidebar() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="px-5 py-3 border-t border-[#E8E2D9]">
-        <p className="text-[10px] text-[#B0AAA4]">© {new Date().getFullYear()} Ogbe Trading</p>
+      <div className="px-5 py-3 border-t border-[#DCE5E0]">
+        <p className="text-xs text-[#526158]">© {new Date().getFullYear()} Ogbe Trading</p>
       </div>
     </div>
   );
@@ -263,7 +263,7 @@ export default function Sidebar() {
     <>
       {/* ── Mobile toggle button ── */}
       <button
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white border border-[#E8E2D9] text-[#1C1917] rounded-lg shadow"
+        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-white border border-[#DCE5E0] text-[#17221D] rounded-lg shadow"
         onClick={() => setOpen((o) => !o)}
         aria-label="Toggle menu"
       >
@@ -289,7 +289,7 @@ export default function Sidebar() {
         animate={{ x: open ? 0 : undefined }}
         className={`
           fixed top-0 left-0 h-full w-60 z-40
-          bg-[#F8F6F1] border-r border-[#E8E2D9]
+          bg-sidebar border-r border-sidebar-border
           transform transition-transform duration-300 ease-in-out
           ${open ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0 lg:static lg:block

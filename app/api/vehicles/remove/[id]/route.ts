@@ -2,8 +2,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import  prisma  from "@/components/lib/db";
-import { hashPassword } from "@/app/lib/auth";
-import  {getSession}  from "@/app/config/auth";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
 
 const UpdateVehicleSchema = z.object({
   vin: z.string().optional().nullable(),
@@ -17,13 +16,14 @@ const UpdateVehicleSchema = z.object({
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> } ) {
   try {
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
     const {id} = await params
     const vehicle = await prisma.vehicle.findUnique({ where: { id:id }, include: { driver: true } });
     if (!vehicle) return NextResponse.json({ ok: false, message: "Not found" }, { status: 404 });
     return NextResponse.json({ ok: true, vehicle }, { status: 200 });
-  } catch (err) {
-    console.error(err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "app/api/vehicles/remove/[id]/route.ts");
   }
 }
 
@@ -34,13 +34,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const session = await getSession();
-    if (
-      !session ||
-      !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)
-    ) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
@@ -79,24 +74,20 @@ export async function PATCH(
     });
 
     return NextResponse.json({ ok: true, message: "Driver removed successfully" }, { status: 200 });
-  } catch (err: any) {
-    console.error("[vehicle remove driver]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[vehicle remove driver]");
   }
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> } ) {
   try {
-    const session = await getSession();
-    if (!session || (session as any).user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const {id} = await params;
     await prisma.vehicle.delete({ where: { id } });
     return NextResponse.json({ ok: true }, { status: 200 });
-  } catch (err) {
-    console.error(err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "app/api/vehicles/remove/[id]/route.ts");
   }
 }

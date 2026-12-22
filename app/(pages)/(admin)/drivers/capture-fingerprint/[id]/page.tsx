@@ -1,209 +1,3 @@
-// // 'use client';
-// // import { useState, useEffect, useRef } from 'react';
-// // import { CheckCircle, Fingerprint, Loader2, RefreshCcw, XCircle } from 'lucide-react';
-
-// // export default function FingerprintCapture() {
-// //   const [reader, setReader] = useState<any>(null);
-// //   const [status, setStatus] = useState<'idle' | 'scanning' | 'success' | 'error'>('idle');
-// //   const [message, setMessage] = useState('Connect your scanner to begin');
-// //   const [fingerprintPreview, setFingerprintPreview] = useState<string | null>(null);
-
-// //   useEffect(() => {
-// //     const initReader = async () => {
-// //       try {
-// //         // Fix: Dynamic import to avoid SSR "is not a module" error
-// //         const { FingerprintReader } = await import('@digitalpersona/fingerprint');
-// //         const fpReader = new FingerprintReader();
-        
-// //         fpReader.on('DeviceConnected', () => {
-// //           setStatus('idle');
-// //           setMessage('Scanner Ready');
-// //         });
-        
-// //         fpReader.on('DeviceDisconnected', () => {
-// //           setStatus('error');
-// //           setMessage('Scanner Disconnected');
-// //         });
-
-// //         fpReader.on('SamplesAcquired', async (data: any) => {
-// //           setStatus('success');
-// //           setMessage('Capture Successful!');
-// //           const sample = data.samples[0];
-// //           setFingerprintPreview(sample); // Assumes base64 for preview
-
-// //           await fetch('/api/drivers/biometrics', {
-// //             method: 'POST',
-// //             body: JSON.stringify({ driverId: '123', fingerprint: sample }),
-// //           });
-// //         });
-
-// //         setReader(fpReader);
-// //       } catch (err) {
-// //         console.error("Failed to load SDK:", err);
-// //         setMessage("Requires DigitalPersona Lite Client installed on Windows.");
-// //       }
-// //     };
-
-// //     initReader();
-// //     return () => reader?.stopAcquisition();
-// //   }, []);
-
-// //   const handleStart = async () => {
-// //     const { SampleFormat } = await import('@digitalpersona/fingerprint');
-// //     setStatus('scanning');
-// //     setMessage('Place your finger firmly on the sensor...');
-// //     reader?.startAcquisition(SampleFormat.Raw);
-// //   };
-
-// //   return (
-// //     <div className="flex flex-col items-center justify-center min-h-[400px] p-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
-// //       <div className={`relative p-6 rounded-full transition-all duration-500 ${
-// //         status === 'scanning' ? 'bg-blue-100 animate-pulse' : 
-// //         status === 'success' ? 'bg-green-100' : 'bg-slate-100'
-// //       }`}>
-// //         {status === 'success' ? (
-// //           <CheckCircle className="w-16 h-16 text-green-600" />
-// //         ) : (
-// //           <Fingerprint className={`w-16 h-16 ${status === 'scanning' ? 'text-blue-600' : 'text-slate-400'}`} />
-// //         )}
-// //       </div>
-
-// //       <h2 className="mt-6 text-xl font-semibold text-slate-800">Fingerprint Enrollment</h2>
-// //       <p className="text-slate-500 text-center max-w-xs mt-2">{message}</p>
-
-// //       <div className="mt-8 flex gap-4">
-// //         {status === 'idle' || status === 'error' ? (
-// //           <button onClick={handleStart} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-[#1C1917] px-8 py-3 rounded-xl font-medium transition-all shadow-lg shadow-blue-200">
-// //             Start Scanning
-// //           </button>
-// //         ) : status === 'scanning' ? (
-// //           <button disabled className="flex items-center gap-2 bg-slate-200 text-slate-500 px-8 py-3 rounded-xl font-medium cursor-not-allowed">
-// //             <Loader2 className="animate-spin w-4 h-4" />
-// //             Waiting for finger...
-// //           </button>
-// //         ) : (
-// //           <button onClick={() => setStatus('idle')} className="flex items-center gap-2 border border-slate-300 hover:bg-white px-8 py-3 rounded-xl font-medium transition-all">
-// //             <RefreshCcw className="w-4 h-4" />
-// //             Scan Another
-// //           </button>
-// //         )}
-// //       </div>
-// //     </div>
-// //   );
-// // }
-
-
-// 'use client';
-// import { useState, useEffect } from 'react';
-// import { Fingerprint, CheckCircle, Loader2, RefreshCcw } from 'lucide-react';
-// import DashboardLayout from '@/components/layout/Dashboard';
-// import { useParams, useRouter } from "next/navigation";
-// import { motion } from "framer-motion";
-
-// export default function FingerprintCapture() {
-//   const [status, setStatus] = useState<'idle' | 'scanning' | 'success' | 'error'>('idle');
-//   const [message, setMessage] = useState('Initializing scanner...');
-//   const [reader, setReader] = useState<any>(null);
-//   const router = useRouter();
-//   const { id } = useParams() as { id: string };
-
-//   useEffect(() => {
-//     // Wait for the CDN script to load
-//     const checkSDK = setInterval(() => {
-//       if (typeof window !== 'undefined' && (window as any).Fingerprint) {
-//         clearInterval(checkSDK);
-//         initReader();
-//       }
-//     }, 500);
-
-//     const initReader = () => {
-//       try {
-//         const { FingerprintReader } = (window as any).Fingerprint;
-//         const fpReader = new FingerprintReader();
-        
-//         fpReader.onDeviceConnected = () => {
-//           setStatus('idle');
-//           setMessage('Scanner Ready');
-//         };
-        
-//         fpReader.onSamplesAcquired = async (data: any) => {
-//           console.log("Data:", data.samples[0]);
-//           const fingerprintData = data.samples[0];
-
-//           const response = await fetch("/api/auth/users/driver/fingerprint", {
-//           method: 'POST',
-//           body: JSON.stringify({ 
-//             driverId: id, // Dynamically get your driver ID
-//             fingerprint: fingerprintData 
-//           }),
-//         });
-
-//       if (response.ok) {
-//           setStatus('success');
-//           setMessage('Fingerprint Captured!');
-//           router.push("/drivers"); // your drivers list
-//           return;
-//       }
-//       else setStatus('error');
-//     };
-
-//         setReader(fpReader);
-//         setMessage('Scanner Connected');
-//       } catch (err) {
-//         setMessage('Lite Client or WebSDK Agent missing on this PC.');
-//       }
-//     };
-
-//     return () => clearInterval(checkSDK);
-//   }, []);
-
-//   const startScan = () => {
-//     if (!reader) return;
-//     const { SampleFormat } = (window as any).Fingerprint;
-//     setStatus('scanning');
-//     setMessage('Place finger on the scanner...');
-//     reader.startAcquisition(SampleFormat.Raw);
-//   };
-
-//   return (
-//     <>
-//     <DashboardLayout>
-//     <div className="flex flex-col items-center p-10 bg-white rounded-3xl shadow-xl border border-slate-100 max-w-md mx-auto mt-10">
-//       <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="w-full max-w-3xl">
-//       <div className={`p-8 rounded-full transition-all duration-700 ${
-//         status === 'scanning' ? 'bg-blue-50 scale-110 shadow-inner' : 
-//         status === 'success' ? 'bg-green-50' : 'bg-slate-50'
-//       }`}>
-//         {status === 'success' ? (
-//           <CheckCircle className="w-20 h-20 text-green-500" />
-//         ) : (
-//           <Fingerprint className={`w-20 h-20 ${status === 'scanning' ? 'text-blue-500 animate-pulse' : 'text-slate-300'}`} />
-//         )}
-//       </div>
-
-//       <div className="text-center mt-8">
-//         <h2 className="text-2xl font-bold text-slate-800">Biometric Enrollment</h2>
-//         <p className={`mt-2 font-medium ${status === 'error' ? 'text-red-500' : 'text-slate-500'}`}>
-//           {message}
-//         </p>
-//       </div>
-
-//       <button 
-//         onClick={startScan}
-//         disabled={status === 'scanning'}
-//         className="mt-10 w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-[#1C1917] rounded-2xl font-bold hover:opacity-90 transition-all disabled:opacity-50 flex justify-center items-center gap-3"
-//       >
-//         {status === 'scanning' ? <Loader2 className="animate-spin" /> : <RefreshCcw size={18} />}
-//         {status === 'scanning' ? 'Waiting...' : 'Start New Scan'}
-//       </button>
-//       </motion.div>
-//     </div>
-//     </DashboardLayout>
-//     </>
-//   );
-// }
-
-// src/app/admin/drivers/capture-fingerprint/[id]/page.tsx
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -352,15 +146,15 @@ export default function FingerprintCapturePage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917] flex flex-col" style={{ fontFamily: "'DM Mono', 'Fira Mono', monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D] flex flex-col" >
 
         {/* ── HEADER ── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur">
           <div className="max-w-xl mx-auto px-6 py-4 flex items-center gap-4">
-            <button onClick={() => router.back()} className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg">←</button>
+            <button onClick={() => router.back()} className="text-[#526158] hover:text-[#17221D] transition-colors text-lg">←</button>
             <div>
               <h1 className="text-base font-bold tracking-wider">Biometric Enrollment</h1>
-              <p className="text-xs text-[#9C9590] mt-0.5">Fingerprint capture for driver registration</p>
+              <p className="text-xs text-[#526158] mt-0.5">Fingerprint capture for driver registration</p>
             </div>
           </div>
         </div>
@@ -374,7 +168,7 @@ export default function FingerprintCapturePage() {
             className="w-full max-w-md space-y-5"
           >
             {/* Scanner visual */}
-            <div className="bg-white border border-[#E8E2D9] rounded-2xl p-8 flex flex-col items-center gap-6">
+            <div className="bg-white border border-[#DCE5E0] rounded-2xl p-8 flex flex-col items-center gap-6">
 
               {/* Fingerprint icon with status ring */}
               <div className="relative">
@@ -405,7 +199,7 @@ export default function FingerprintCapturePage() {
               <div className="text-center space-y-1">
                 <p className="text-sm font-semibold" style={{ color: cfg.textColor }}>{message}</p>
                 {attempts > 0 && (
-                  <p className="text-[10px] text-[#9C9590]">Scan {attempts} completed</p>
+                  <p className="text-xs text-[#526158]">Scan {attempts} completed</p>
                 )}
               </div>
 
@@ -417,7 +211,7 @@ export default function FingerprintCapturePage() {
                     Waiting for finger placement…
                   </motion.div>
                 ) : status === "connecting" ? (
-                  <motion.div key="connecting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-xs text-[#9C9590]">
+                  <motion.div key="connecting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2 text-xs text-[#526158]">
                     <div className="w-4 h-4 border-2 border-zinc-600 border-t-transparent rounded-full animate-spin" />
                     Connecting to scanner…
                   </motion.div>
@@ -428,11 +222,11 @@ export default function FingerprintCapturePage() {
                   </motion.div>
                 ) : status === "success" ? (
                   <motion.div key="success" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex flex-col items-center gap-2">
-                    <p className="text-[10px] text-[#9C9590]">Redirecting to drivers list…</p>
+                    <p className="text-xs text-[#526158]">Redirecting to drivers list…</p>
                     <button
                       type="button"
                       onClick={reset}
-                      className="px-4 py-2 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+                      className="px-4 py-2 rounded-lg text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
                     >
                       Scan Again
                     </button>
@@ -446,7 +240,7 @@ export default function FingerprintCapturePage() {
                     type="button"
                     onClick={status === "error" ? reset : startScan}
                     //disabled={status === "connecting"}
-                    className="px-8 py-3 rounded-xl text-sm bg-[#B8860B] text-[#1C1917] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-8 py-3 rounded-xl text-sm bg-[#B8860B] text-[#17221D] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {status === "error" ? "Retry" : "Start Scan"}
                   </motion.button>
@@ -455,8 +249,8 @@ export default function FingerprintCapturePage() {
             </div>
 
             {/* Instructions */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-5 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Instructions</h3>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-5 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Instructions</h3>
               {[
                 { n: "1", text: "Ensure the DigitalPersona scanner is connected to this PC" },
                 { n: "2", text: "Click 'Start Scan' and place the driver's right index finger firmly on the sensor" },
@@ -464,10 +258,10 @@ export default function FingerprintCapturePage() {
                 { n: "4", text: "The fingerprint will be saved automatically after a successful scan" },
               ].map((item) => (
                 <div key={item.n} className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#B8860B]/20 text-[#B8860B] flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5">
+                  <div className="w-5 h-5 rounded-full bg-[#B8860B]/20 text-brand-accent-foreground flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                     {item.n}
                   </div>
-                  <p className="text-[11px] text-[#9C9590] leading-relaxed">{item.text}</p>
+                  <p className="text-xs text-[#526158] leading-relaxed">{item.text}</p>
                 </div>
               ))}
             </div>
@@ -477,7 +271,7 @@ export default function FingerprintCapturePage() {
               <button
                 type="button"
                 onClick={() => router.push("/drivers")}
-                className="text-xs text-[#9C9590] hover:text-[#6B6560] transition-colors underline underline-offset-2"
+                className="text-xs text-[#526158] hover:text-[#526158] transition-colors underline underline-offset-2"
               >
                 Skip fingerprint capture — register later
               </button>

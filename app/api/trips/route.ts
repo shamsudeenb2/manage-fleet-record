@@ -1,451 +1,13 @@
-// // src/app/api/trips/route.ts
-// import { NextResponse } from "next/server";
-// import  prisma  from "@/components/lib/db";
-// import { z } from "zod";
-// import { getSession } from "@/app/config/auth";
-// import { capitalizeFirstLetter } from "@/components/utils/capitalizeFirstLetter";
-
-
-
-// const FuelInput = z.object({
-//   type: z.enum(["DIESEL","PETROL","CNG","ELECTRIC","OTHER"]),
-//   qtyGiven: z.number().nonnegative(),
-//   unitPrice: z.number().optional(), //
-//   fuelCost: z.number().nonnegative(),
-//   // qtyConsume: z.number().nonnegative().optional(),
-//   // qtyLeft :z.number().optional(), // optional; server can compute
-//   unit: z.string().min(1), // "litre" or "cubic" etc
-//   distanceKm: z.number().positive().optional(),
-// });
-
-// const CustomerSchema = z.object({
-//   customerName: z.string().min(1),
-//   company: z.string().min(1),
-//   noOfBags: z.number(),
-// });
-
-// const CreateTripSchema = z.object({
-//   vehicleId: z.string().uuid(),
-//   driverId: z.string().uuid(),
-//   loadingPlant: z.string().min(1),
-//   waybill_no: z.string().min(1),
-//   atcNo: z.string().min(1),
-//   // company: z.string().optional(),
-//   destination: z.string().min(1),
-//   // customerName: z.string().optional(),
-//   despatchDate: z.string(), // ISO date string
-//   uploadDate: z.string().optional(), // optional
-//   totaldistanceKm: z.number().positive().optional(), // optional if odo provided
-//   odoStart: z.number().int().nonnegative().optional(),
-//   odoEnd: z.number().int().nonnegative().optional(),
-//   fuels: z.array(FuelInput).min(1),
-//   customer: z.array(CustomerSchema).min(1),
-//   notes: z.string().optional(),
-// });
-
-// export async function GET(req: Request) {
-//   try {
-//     const url = new URL(req.url);
-//     const page = Number(url.searchParams.get("page") ?? 1);
-//     const limit = Math.min(Number(url.searchParams.get("limit") ?? 20), 200);
-//     const search = url.searchParams.get("search") ?? "";
-
-//     const where: any = {};
-
-//     if (search) {
-//       where.OR = [
-//         { waybill_no: { contains: search, mode: "insensitive" } },
-//         { atcNo: { contains: search, mode: "insensitive" } },
-//         { destination: { contains: search, mode: "insensitive" } },
-//       ];
-//     }
-
-//     const [items, total] = await Promise.all([
-//       prisma.trip.findMany({
-//         where,
-//         skip: (page - 1) * limit,
-//         take: limit,
-//         orderBy: { createdAt: "desc" },
-//         include: {
-//           vehicle: { select: { id: true, plateNumber: true, fuelType: true, fuelEfficiencyKmPerUnit: true } },
-//           driver: { select: { id: true, name: true, phone: true } },
-//           fuels: true,
-//         },
-//       }),
-//       prisma.trip.count({ where }),
-//     ]);
-
-//     return NextResponse.json({ ok: true, items, page, total, limit }, { status: 200 });
-//   } catch (err) {
-//     console.error("GET /api/trips error", err);
-//     return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
-//   }
-// }
-
-// export async function POST(req: Request) {
-//   try {
-//     // require role
-//     const session = await getSession();
-
-//     console.log("name it lets see", session?.user?.role)
-//     if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any).user?.role)) {
-//       return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-//     }
-
-
-//     const body = await req.json().catch(() => ({}));
-//     const parsed = CreateTripSchema.safeParse(body);
-//     if (!parsed.success) {
-//       return NextResponse.json({ ok: false, errors: parsed.error.format() }, { status: 400 });
-//     }
-//     const payload = parsed.data;
-
-//     // basic entity checks
-//     const vehicle = await prisma.vehicle.findUnique({ where: { id: payload.vehicleId } });
-//     if (!vehicle) return NextResponse.json({ ok: false, message: "Vehicle not found" }, { status: 404 });
-
-//     const driver = await prisma.driver.findUnique({ where: { id: payload.driverId } });
-//     if (!driver) return NextResponse.json({ ok: false, message: "Driver not found" }, { status: 404 });
-
-
-//     const capLoading = capitalizeFirstLetter(payload.loadingPlant)
-//     const capDistination = capitalizeFirstLetter(payload.destination)
-
-//     // Compute distance: prefer explicit distanceKm; else if odoStart & odoEnd provided compute distance
-//     // let distanceKm = payload.distanceKm ?? null;
-//     // if (distanceKm == null && typeof payload.odoStart === "number" && typeof payload.odoEnd === "number") {
-//     //   distanceKm = Math.max(0, payload.odoEnd - payload.odoStart);
-//     // }
-
-//     // // validation: ensure either distanceKm available or fuels have qtyConsume set (we need some consumption info)
-//     // if (distanceKm == null && !payload.fuels.some(f => typeof f.qtyConsume === "number")) {
-//     //   return NextResponse.json({ ok: false, message: "Distance not provided and no fuel qtyConsume supplied" }, { status: 400 });
-//     // }
-
-//     // Build transaction: create trip, create fuel rows, update vehicle.currentOdo if needed
-//     const tripResult = await prisma.$transaction(async (tx: any) => {
-//       // create trip
-//       const trip = await tx.trip.create({
-//         data: {
-//           vehicleId: payload.vehicleId,
-//           driverId: payload.driverId,
-//           loadingPlant: capLoading,
-//           waybill_no: payload.waybill_no,
-//           atcNo: payload.atcNo,
-//           destination: capDistination,
-//           despatchDate: new Date(payload.despatchDate),
-//           uploadDate: payload.uploadDate ? new Date(payload.uploadDate) : new Date(),
-//           totaldistanceKm:payload.totaldistanceKm,
-//           odoStart: payload.odoStart,
-//           odoEnd: payload.odoEnd,
-//           notes: payload.notes,
-//         },
-//       });
-
-//            // Create fuels — compute qtyConsume when not provided for fossil fuels using vehicle.fuelEfficiencyKmPerUnit
-//       const customerCreates = payload.customer.map(f => {
-//         // if qtyConsume not provided and we have distance and an efficiency number, compute
-//         //if (qtyConsume == null && distanceKm != null && (f.type === "DIESEL" || f.type === "PETROL" || f.type === "OTHER")) {
-//           // use vehicle.fuelEfficiencyKmPerUnit (default fallback to 2 km per unit)
-//         //  const kmPerUnit = vehicle.fuelEfficiencyKmPerUnit ?? 2.0;
-//          // qtyConsume = +(distanceKm / kmPerUnit);
-//        // }
-//         return tx.customer.create({
-//           data: {
-//             company: f.company,
-//             tripId: trip.id,
-//             customerName: f.customerName,
-//             noOfBags: f.noOfBags
-//           },
-//         });
-//       });
-//       await Promise.all(customerCreates);
-
-
-//       // Create fuels — compute qtyConsume when not provided for fossil fuels using vehicle.fuelEfficiencyKmPerUnit
-//       const fuelCreates = payload.fuels.map(f => {
-//         // if qtyConsume not provided and we have distance and an efficiency number, compute
-//         //if (qtyConsume == null && distanceKm != null && (f.type === "DIESEL" || f.type === "PETROL" || f.type === "OTHER")) {
-//           // use vehicle.fuelEfficiencyKmPerUnit (default fallback to 2 km per unit)
-//         //  const kmPerUnit = vehicle.fuelEfficiencyKmPerUnit ?? 2.0;
-//          // qtyConsume = +(distanceKm / kmPerUnit);
-//        // }
-//         return tx.fuel.create({
-//           data: {
-//             type: f.type,
-//             tripId: trip.id,
-//             fuelCost: f.fuelCost,
-//             qtyGiven: f.qtyGiven,
-//             distanceKm:f.distanceKm, 
-//             unit: f.unit,
-//             unitPrice:f.unitPrice
-//           },
-//         });
-//       });
-
-//       await Promise.all(fuelCreates);
-
-//       // update vehicle current odo if end provided
-//       // if (typeof payload.odoEnd === "number") {
-//       //   // only update if it's greater than existing
-//       //   await tx.vehicle.update({
-//       //     where: { id: vehicle.id },
-//       //     data: { currentOdo: { set: payload.odoEnd } },
-//       //   });
-//       // }
-
-//       // Return the trip with fuels and relations
-//       return tx.trip.findUnique({
-//         where: { id: trip.id },
-//         include: { fuels: true, customer: true, vehicle: true, driver: true },
-//       });
-//     });
-
-//     return NextResponse.json({ ok: true, trip: tripResult }, { status: 201 });
-//   } catch (err: any) {
-//     console.error("POST /api/trips error", err);
-//     // detect Prisma uniqueness error for waybill/atc
-//     if (err?.code === "P2002") {
-//       const target = (err?.meta?.target ?? []).join(", ");
-//       return NextResponse.json({ ok: false, message: `Unique constraint failed: ${target}` }, { status: 409 });
-//     }
-//     return NextResponse.json({ ok: false, message: err?.message || "Server error" }, { status: 500 });
-//   }
-// }
-// src/app/api/trips/route.ts
-// import { NextResponse } from "next/server";
-// import prisma from "@/components/lib/db";
-// import { z } from "zod";
-// import { getSession } from "@/app/config/auth";
-// import { capitalizeFirstLetter } from "@/components/utils/capitalizeFirstLetter";
-
-// const FuelInput = z.object({
-//   type:       z.enum(["DIESEL", "PETROL", "CNG", "ELECTRIC", "OTHER"]),
-//   qtyGiven:   z.number().nonnegative("Qty given must be ≥ 0"),
-//   unitPrice:  z.number().nonnegative().optional(),
-//   fuelCost:   z.number().nonnegative(),
-//   unit:       z.string().min(1, "Unit is required"),
-//   distanceKm: z.number().nonnegative().optional(),
-// });
-
-// const CustomerInput = z.object({
-//   customerName: z.string().min(1, "Customer name is required"),
-//   company:      z.string().min(1, "Company is required"),
-//   noOfBags:     z.number().int().nonnegative(),
-// });
-
-// const CreateTripSchema = z.object({
-//   vehicleId:       z.string().uuid("Invalid vehicle ID"),
-//   driverId:        z.string().uuid("Invalid driver ID"),
-//   loadingPlant:    z.string().min(1, "Loading plant is required"),
-//   waybill_no:      z.string().min(1, "Waybill number is required"),
-//   atcNo:           z.string().min(1, "ATC number is required"),
-//   destination:     z.string().min(1, "Destination is required"),
-//   despatchDate:    z.string().min(1, "Dispatch date is required"),
-//   uploadDate:      z.string().optional(),
-//   totaldistanceKm: z.number().positive().optional(),
-//   odoStart:        z.number().int().nonnegative().optional(),
-//   odoEnd:          z.number().int().nonnegative().optional(),
-//   fuels:           z.array(FuelInput).min(1, "At least one fuel entry is required"),
-//   customer:        z.array(CustomerInput).min(1, "At least one customer is required"),
-//   notes:           z.string().optional(),
-// });
-
-// // ── GET: List trips with pagination, search, status filter ───────────────
-// export async function GET(req: Request) {
-//   try {
-//     const url    = new URL(req.url);
-//     const page   = Math.max(1, Number(url.searchParams.get("page")  ?? 1));
-//     const limit  = Math.min(Math.max(1, Number(url.searchParams.get("limit") ?? 20)), 200);
-//     const search = url.searchParams.get("search") ?? "";
-//     const status = url.searchParams.get("status");
-//     const vehicleId = url.searchParams.get("vehicleId");
-//     const driverId  = url.searchParams.get("driverId");
-
-//     // Date range filters
-//     const from = url.searchParams.get("from");
-//     const to   = url.searchParams.get("to");
-
-//     const where: any = {};
-
-//     if (search) {
-//       where.OR = [
-//         { waybill_no:    { contains: search, mode: "insensitive" } },
-//         { atcNo:         { contains: search, mode: "insensitive" } },
-//         { destination:   { contains: search, mode: "insensitive" } },
-//         { loadingPlant:  { contains: search, mode: "insensitive" } },
-//       ];
-//     }
-
-//     if (status && status !== "ALL") where.status = status;
-//     if (vehicleId)                  where.vehicleId = vehicleId;
-//     if (driverId)                   where.driverId  = driverId;
-
-//     if (from || to) {
-//       where.despatchDate = {};
-//       if (from) where.despatchDate.gte = new Date(from);
-//       if (to)   where.despatchDate.lte = new Date(to);
-//     }
-
-//     const [items, total] = await Promise.all([
-//       prisma.trip.findMany({
-//         where,
-//         skip:    (page - 1) * limit,
-//         take:    limit,
-//         orderBy: { despatchDate: "desc" },
-//         include: {
-//           vehicle:  { select: { id: true, plateNumber: true, cap_no: true, fuelType: true, fuelEfficiencyKmPerUnit: true } },
-//           driver:   { select: { id: true, name: true, phone: true } },
-//           fuels:    true,
-//           customer: true,
-//         },
-//       }),
-//       prisma.trip.count({ where }),
-//     ]);
-
-//     return NextResponse.json(
-//       { ok: true, items, page, total, limit, pages: Math.ceil(total / limit) },
-//       { status: 200 }
-//     );
-//   } catch (err: any) {
-//     console.error("[trips GET]", err);
-//     return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
-//   }
-// }
-
-// // ── POST: Create a new trip ──────────────────────────────────────────────
-// export async function POST(req: Request) {
-//   try {
-//     const session = await getSession();
-//     if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-//       return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-//     }
-
-//     const body   = await req.json().catch(() => ({}));
-//     const parsed = CreateTripSchema.safeParse(body);
-
-//     if (!parsed.success) {
-//       return NextResponse.json(
-//         { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const payload = parsed.data;
-
-//     // ── Entity checks ──────────────────────────────────────────────────────
-//     const [vehicle, driver] = await Promise.all([
-//       prisma.vehicle.findUnique({ where: { id: payload.vehicleId, deletedAt: null } }),
-//       prisma.driver.findUnique({  where: { id: payload.driverId,  deletedAt: null } }),
-//     ]);
-
-//     if (!vehicle) return NextResponse.json({ ok: false, message: "Vehicle not found" },  { status: 404 });
-//     if (!driver)  return NextResponse.json({ ok: false, message: "Driver not found" },   { status: 404 });
-
-//     // ── Capitalize route strings ───────────────────────────────────────────
-//     const loadingPlant  = capitalizeFirstLetter(payload.loadingPlant);
-//     const destination   = capitalizeFirstLetter(payload.destination);
-
-//     // ── Derive distance from odometer if not explicitly provided ──────────
-//     let distanceKm = payload.totaldistanceKm ?? null;
-//     if (
-//       distanceKm == null &&
-//       typeof payload.odoStart === "number" &&
-//       typeof payload.odoEnd   === "number" &&
-//       payload.odoEnd > payload.odoStart
-//     ) {
-//       distanceKm = payload.odoEnd - payload.odoStart;
-//     }
-
-//     // ── Transaction: create trip + fuel rows + customers ─────────────────
-//     const tripResult = await prisma.$transaction(async (tx) => {
-//       const trip = await tx.trip.create({
-//         data: {
-//           vehicleId:       payload.vehicleId,
-//           driverId:        payload.driverId,
-//           loadingPlant,
-//           waybill_no:      payload.waybill_no,
-//           atcNo:           payload.atcNo,
-//           destination,
-//           despatchDate:    new Date(payload.despatchDate),
-//           uploadDate:      payload.uploadDate ? new Date(payload.uploadDate) : new Date(),
-//           totaldistanceKm: distanceKm,
-//           odoStart:        payload.odoStart,
-//           odoEnd:          payload.odoEnd,
-//           notes:           payload.notes,
-//         },
-//       });
-
-//       // Create fuel rows
-//       await Promise.all(
-//         payload.fuels.map((f) =>
-//           tx.fuel.create({
-//             data: {
-//               tripId:     trip.id,
-//               type:       f.type,
-//               qtyGiven:   f.qtyGiven,
-//               unitPrice:  f.unitPrice,
-//               fuelCost:   f.fuelCost,
-//               unit:       f.unit,
-//               distanceKm: f.distanceKm,
-//             },
-//           })
-//         )
-//       );
-
-//       // Create customer rows
-//       await Promise.all(
-//         payload.customer.map((c) =>
-//           tx.customer.create({
-//             data: {
-//               tripId:       trip.id,
-//               customerName: c.customerName,
-//               company:      c.company,
-//               noOfBags:     c.noOfBags,
-//             },
-//           })
-//         )
-//       );
-
-//       // Update vehicle odometer if odoEnd is provided and greater than current
-//       if (typeof payload.odoEnd === "number") {
-//         await tx.vehicle.update({
-//           where: { id: vehicle.id },
-//           data:  { currentOdo: { set: payload.odoEnd } },
-//         });
-//       }
-
-//       return tx.trip.findUnique({
-//         where:   { id: trip.id },
-//         include: { fuels: true, customer: true, vehicle: true, driver: true },
-//       });
-//     });
-
-//     return NextResponse.json({ ok: true, trip: tripResult }, { status: 201 });
-//   } catch (err: any) {
-//     console.error("[trips POST]", err);
-
-//     if (err?.code === "P2002") {
-//       const target = (err?.meta?.target ?? []).join(", ");
-//       return NextResponse.json(
-//         { ok: false, message: `A trip with that ${target} already exists` },
-//         { status: 409 }
-//       );
-//     }
-
-//     return NextResponse.json(
-//       { ok: false, message: err?.message ?? "Server error" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
-// src/app/api/trips/route.ts
 import { NextResponse } from "next/server";
 import prisma from "@/components/lib/db";
 import { z } from "zod";
-import { getSession } from "@/app/config/auth";
 import { capitalizeFirstLetter } from "@/components/utils/capitalizeFirstLetter";
+import {
+  getPrismaErrorDetails,
+  handleApiError,
+  parseJson,
+  requireRole,
+} from "@/app/api/_lib/route-utils";
 
 // ─── Import server-side fuel utilities ───────────────────────────────────────
 // These run on the server to validate and re-derive computed values independently
@@ -501,6 +63,8 @@ const CreateTripSchema = z.object({
 // ── GET: List trips ───────────────────────────────────────────────────────────
 export async function GET(req: Request) {
   try {
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
     const url       = new URL(req.url);
     const page      = Math.max(1, Number(url.searchParams.get("page")  ?? 1));
     const limit     = Math.min(Math.max(1, Number(url.searchParams.get("limit") ?? 20)), 200);
@@ -552,29 +116,19 @@ export async function GET(req: Request) {
       { ok: true, items, page, total, limit, pages: Math.ceil(total / limit) },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[trips GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[trips GET]");
   }
 }
 
 // ── POST: Create a trip ───────────────────────────────────────────────────────
 export async function POST(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
-    const body   = await req.json().catch(() => ({}));
-    const parsed = CreateTripSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, CreateTripSchema);
+    if (parsed.response) return parsed.response;
 
     const payload = parsed.data;
 
@@ -727,20 +281,16 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ok: true, trip: tripResult }, { status: 201 });
 
-  } catch (err: any) {
-    console.error("[trips POST]", err);
-
-    if (err?.code === "P2002") {
-      const target = (err?.meta?.target ?? []).join(", ");
+  } catch (error: unknown) {
+    const prismaError = getPrismaErrorDetails(error);
+    if (prismaError?.code === "P2002") {
+      const target = prismaError.target.join(", ");
       return NextResponse.json(
         { ok: false, message: `A trip with that ${target} already exists` },
         { status: 409 }
       );
     }
 
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+    return handleApiError(error, "[trips POST]");
   }
 }

@@ -297,12 +297,12 @@ function Field({ label, error, children, hint, required }: {
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[10px] font-bold uppercase tracking-widest text-[#9C9590]">
+      <label className="block text-xs font-bold uppercase tracking-widest text-[#526158]">
         {label}{required && <span className="text-red-400 ml-0.5">*</span>}
       </label>
       {children}
-      {hint  && !error && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
-      {error &&           <p className="text-[10px] text-red-400">{error}</p>}
+      {hint  && !error && <p className="text-xs text-[#526158]">{hint}</p>}
+      {error &&           <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -311,11 +311,11 @@ function TextInput({ error, ...props }: React.InputHTMLAttributes<HTMLInputEleme
   return (
     <input
       {...props}
-      className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917]
-        placeholder-[#B0AAA4] focus:outline-none transition-colors
+      className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D]
+        placeholder-[#526158] focus:outline-none transition-colors
         ${error
           ? "border-red-700/60 focus:border-red-500"
-          : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`}
+          : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`}
     />
   );
 }
@@ -325,18 +325,18 @@ function ReadField({ label, value, accent, sub }: {
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[#9C9590]">{label}</p>
-      <div className={`w-full bg-[#F8F6F1]/60 border border-[#EDE8E0] rounded-lg px-3 py-2.5 text-xs font-mono font-bold
-        ${accent ? "text-[#B8860B]" : "text-[#6B6560]"}`}>
+      <p className="text-xs font-bold uppercase tracking-widest text-[#526158]">{label}</p>
+      <div className={`w-full bg-[#F3F6F4]/60 border border-[#E3EAE6] rounded-lg px-3 py-2.5 text-xs font-mono font-bold
+        ${accent ? "text-brand-accent-foreground" : "text-[#526158]"}`}>
         {value}
       </div>
-      {sub && <p className="text-[10px] text-[#9C9590]">{sub}</p>}
+      {sub && <p className="text-xs text-[#526158]">{sub}</p>}
     </div>
   );
 }
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={`bg-[#EBEBEB] animate-pulse rounded-lg ${className}`} />;
+  return <div className={`bg-[#E8EFEB] animate-pulse rounded-lg ${className}`} />;
 }
 
 // ─── Main page ────────────────────────────────────────────────────────────────
@@ -428,14 +428,14 @@ export default function EditPartPage() {
   if (notFound) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F8F6F1] flex items-center justify-center"
-          style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
+        <div className="min-h-screen bg-[#F3F6F4] flex items-center justify-center"
+          >
           <div className="text-center space-y-3">
             <p className="text-4xl">🔩</p>
-            <p className="text-[#2C2825] text-sm font-bold">Part not found</p>
-            <p className="text-[#9C9590] text-xs">It may have been deleted or never existed.</p>
+            <p className="text-[#33443B] text-sm font-bold">Part not found</p>
+            <p className="text-[#526158] text-xs">It may have been deleted or never existed.</p>
             <button onClick={() => router.push("/maintenance/parts")}
-              className="mt-4 px-4 py-2 rounded-lg bg-[#B8860B] text-[#1C1917] text-xs font-bold">
+              className="mt-4 px-4 py-2 rounded-lg bg-[#B8860B] text-[#17221D] text-xs font-bold">
               Back to Parts
             </button>
           </div>
@@ -448,8 +448,8 @@ export default function EditPartPage() {
   if (fetching) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F8F6F1]" style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
-          <div className="border-b border-[#E8E2D9] px-6 py-4 max-w-3xl mx-auto flex items-center gap-4">
+        <div className="min-h-screen bg-[#F3F6F4]" >
+          <div className="border-b border-[#DCE5E0] px-6 py-4 max-w-3xl mx-auto flex items-center gap-4">
             <Skeleton className="w-6 h-6" />
             <div className="space-y-1.5 flex-1">
               <Skeleton className="h-4 w-40" />
@@ -470,22 +470,22 @@ export default function EditPartPage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]"
-        style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]"
+        >
 
         {/* ── Sticky header ───────────────────────────────────────────────── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/90 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/90 backdrop-blur sticky top-0 z-30">
           <div className="max-w-3xl mx-auto px-6 py-4 flex items-center gap-4">
             <button onClick={() => router.back()}
-              className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg leading-none">
+              className="text-[#526158] hover:text-[#17221D] transition-colors text-lg leading-none">
               ←
             </button>
             <div className="flex-1 min-w-0">
               <h1 className="text-sm font-bold tracking-wider truncate">Edit Part</h1>
-              <p className="text-[10px] text-[#9C9590] mt-0.5 truncate">
+              <p className="text-xs text-[#526158] mt-0.5 truncate">
                 {part?.vehicle?.plateNumber} · {part?.vehicle?.cap_no}
                 {part?.repair && (
-                  <span className="ml-2 text-[#9C9590]">
+                  <span className="ml-2 text-[#526158]">
                     · Linked to repair: {part.repair.faultDesc.slice(0, 40)}
                   </span>
                 )}
@@ -500,7 +500,7 @@ export default function EditPartPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.15 }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[10px] font-bold uppercase tracking-wider ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold uppercase tracking-wider ${
                     wStatus === "valid"
                       ? "bg-emerald-50 border-emerald-700/40 text-emerald-300"
                       : wStatus === "expiring"
@@ -532,8 +532,8 @@ export default function EditPartPage() {
           >
 
             {/* ── Section 1: Read-only context ──────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Vehicle & Repair Link</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Vehicle & Repair Link</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <ReadField
                   label="Vehicle"
@@ -557,8 +557,8 @@ export default function EditPartPage() {
             </div>
 
             {/* ── Section 2: Part Details ───────────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Part Details</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Part Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Part Name" required error={(errors.name as any)?.message}>
                   <TextInput
@@ -579,11 +579,11 @@ export default function EditPartPage() {
                     <button
                       key={c} type="button"
                       onClick={() => setValue("category", c, { shouldDirty: true })}
-                      className={`flex flex-col items-center gap-1 p-2 rounded-lg border text-[10px] font-bold
+                      className={`flex flex-col items-center gap-1 p-2 rounded-lg border text-xs font-bold
                         uppercase tracking-wider transition-all
                         ${category === c
-                          ? "border-[#B8860B] bg-[#B8860B]/10 text-[#B8860B]"
-                          : "border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825] hover:border-[#B8860B]/30"}`}
+                          ? "border-[#B8860B] bg-[#B8860B]/10 text-brand-accent-foreground"
+                          : "border-[#DCE5E0] text-[#526158] hover:text-[#33443B] hover:border-[#B8860B]/30"}`}
                     >
                       <span className="text-base">{CAT_ICONS[c]}</span>
                       {c}
@@ -594,8 +594,8 @@ export default function EditPartPage() {
             </div>
 
             {/* ── Section 3: Cost ───────────────────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Cost</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Cost</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Field label="Quantity" required error={(errors.quantity as any)?.message}>
                   <TextInput
@@ -630,9 +630,9 @@ export default function EditPartPage() {
             </div>
 
             {/* ── Section 4: Dates ──────────────────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Dates</h2>
+                <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Dates</h2>
                 {/* Warranty status inline hint */}
                 <AnimatePresence mode="wait">
                   {warrantyExpiry && (
@@ -641,7 +641,7 @@ export default function EditPartPage() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className={`text-[10px] font-bold ${
+                      className={`text-xs font-bold ${
                         wStatus === "valid"    ? "text-emerald-400" :
                         wStatus === "expiring" ? "text-amber-400" :
                         "text-red-400"
@@ -665,11 +665,11 @@ export default function EditPartPage() {
                   <TextInput
                     {...register("warrantyExpiry")}
                     type="date"
-                    className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917]
-                      placeholder-[#B0AAA4] focus:outline-none transition-colors
+                    className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D]
+                      placeholder-[#526158] focus:outline-none transition-colors
                       ${wStatus === "expired"  ? "border-red-700/50 focus:border-red-500" :
                         wStatus === "expiring" ? "border-amber-700/50 focus:border-amber-500" :
-                        "border-[#E8E2D9] focus:border-[#B8860B]/50"}`}
+                        "border-[#DCE5E0] focus:border-[#B8860B]/50"}`}
                   />
                 </Field>
               </div>
@@ -679,36 +679,36 @@ export default function EditPartPage() {
                   {...register("notes")}
                   rows={2}
                   placeholder="Any notes about this part…"
-                  className="w-full bg-[#F8F6F1] border border-[#E8E2D9] rounded-lg px-3 py-2.5 text-xs
-                    text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none focus:border-[#B8860B]/50 resize-none"
+                  className="w-full bg-[#F3F6F4] border border-[#DCE5E0] rounded-lg px-3 py-2.5 text-xs
+                    text-[#17221D] placeholder-[#526158] focus:outline-none focus:border-[#B8860B]/50 resize-none"
                 />
               </Field>
             </div>
 
             {/* ── Section 5: Repair context (read-only) ─────────────────── */}
             {part?.repair && (
-              <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-3">
-                <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Linked Repair</h2>
-                <div className="bg-[#F8F6F1]/60 border border-[#EDE8E0] rounded-lg px-4 py-3 flex items-start justify-between gap-3">
+              <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-3">
+                <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Linked Repair</h2>
+                <div className="bg-[#F3F6F4]/60 border border-[#E3EAE6] rounded-lg px-4 py-3 flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs text-[#1C1917] font-medium">{part.repair.faultDesc}</p>
-                    <p className="text-[10px] text-[#9C9590] mt-0.5">
+                    <p className="text-xs text-[#17221D] font-medium">{part.repair.faultDesc}</p>
+                    <p className="text-xs text-[#526158] mt-0.5">
                       {part.vehicle.plateNumber} · {part.vehicle.cap_no}
                     </p>
                   </div>
-                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${
+                  <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded border ${
                     part.repair.status === "COMPLETED"
                       ? "bg-emerald-50 text-emerald-400 border-emerald-700/30"
                       : part.repair.status === "IN_PROGRESS"
                       ? "bg-sky-900/20 text-sky-400 border-sky-700/30"
                       : part.repair.status === "OPEN"
                       ? "bg-red-50 text-red-400 border-red-700/30"
-                      : "bg-zinc-700/30 text-[#6B6560] border-zinc-600/30"
+                      : "bg-zinc-700/30 text-[#526158] border-zinc-600/30"
                   }`}>
                     {part.repair.status.replace(/_/g, " ")}
                   </span>
                 </div>
-                <p className="text-[10px] text-[#9C9590]">
+                <p className="text-xs text-[#526158]">
                   This part's cost flows into the linked repair's total. The repair link cannot be changed here.
                 </p>
               </div>
@@ -719,7 +719,7 @@ export default function EditPartPage() {
               <button
                 type="submit"
                 disabled={saving || !isDirty}
-                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#1C1917] font-bold
+                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#17221D] font-bold
                   hover:bg-[#C9960D] transition-colors disabled:opacity-40 flex items-center gap-2"
               >
                 {saving && (
@@ -730,13 +730,13 @@ export default function EditPartPage() {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="px-6 py-2.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560]
-                  hover:text-[#1C1917] transition-colors"
+                className="px-6 py-2.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158]
+                  hover:text-[#17221D] transition-colors"
               >
                 Cancel
               </button>
               {!isDirty && (
-                <span className="text-[10px] text-[#9C9590] ml-1">No changes yet</span>
+                <span className="text-xs text-[#526158] ml-1">No changes yet</span>
               )}
             </div>
 

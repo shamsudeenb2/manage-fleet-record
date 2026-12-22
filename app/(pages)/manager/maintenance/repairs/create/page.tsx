@@ -37,7 +37,7 @@ type Vehicle = { id: string; plateNumber: string; cap_no: string; currentOdo?: n
 type Driver  = { id: string; name: string };
 
 const PRIORITY_META: Record<string, { color: string; icon: string; desc: string }> = {
-  LOW:      { color: "text-[#6B6560]",   icon: "●",  desc: "Non-urgent, schedule when convenient" },
+  LOW:      { color: "text-[#526158]",   icon: "●",  desc: "Non-urgent, schedule when convenient" },
   MEDIUM:   { color: "text-sky-400",    icon: "●",  desc: "Address within a few days" },
   HIGH:     { color: "text-amber-400",  icon: "▲",  desc: "Address within 24 hours" },
   CRITICAL: { color: "text-red-400",    icon: "🚨", desc: "Immediate — vehicle off-road" },
@@ -46,20 +46,20 @@ const PRIORITY_META: Record<string, { color: string; icon: string; desc: string 
 function Field({ label, error, children, hint, required }: { label: string; error?: string; children: React.ReactNode; hint?: string; required?: boolean }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-widest text-[#6B6560]">{label}{required && <span className="text-red-400 ml-0.5">*</span>}</label>
+      <label className="block text-xs font-semibold uppercase tracking-widest text-[#526158]">{label}{required && <span className="text-red-400 ml-0.5">*</span>}</label>
       {children}
-      {hint && !error && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
-      {error && <p className="text-[10px] text-red-400">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#526158]">{hint}</p>}
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
 
 function TextInput({ error, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { error?: boolean }) {
-  return <input {...props} className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none transition-colors ${error ? "border-red-700/60 focus:border-red-500" : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`} />;
+  return <input {...props} className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none transition-colors ${error ? "border-red-700/60 focus:border-red-500" : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`} />;
 }
 
 function SelectInput({ error, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { error?: boolean }) {
-  return <select {...props} className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] focus:outline-none transition-colors appearance-none ${error ? "border-red-700/60 focus:border-red-500" : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`}>{children}</select>;
+  return <select {...props} className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] focus:outline-none transition-colors appearance-none ${error ? "border-red-700/60 focus:border-red-500" : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`}>{children}</select>;
 }
 
 export default function CreateRepairPage() {
@@ -116,11 +116,11 @@ export default function CreateRepairPage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]" style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur sticky top-0 z-30">
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]" >
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur sticky top-0 z-30">
           <div className="max-w-3xl mx-auto px-6 py-4 flex items-center gap-4">
-            <button onClick={() => router.back()} className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg">←</button>
-            <div><h1 className="text-base font-bold tracking-wider">Log Repair</h1><p className="text-xs text-[#9C9590] mt-0.5">Report a fault or breakdown repair</p></div>
+            <button onClick={() => router.back()} className="text-[#526158] hover:text-[#17221D] transition-colors text-lg">←</button>
+            <div><h1 className="text-base font-bold tracking-wider">Log Repair</h1><p className="text-xs text-[#526158] mt-0.5">Report a fault or breakdown repair</p></div>
           </div>
         </div>
 
@@ -128,8 +128,8 @@ export default function CreateRepairPage() {
           <motion.form initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 
             {/* Section 1: Vehicle & Driver */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Vehicle & Driver</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Vehicle & Driver</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Vehicle" error={(errors.vehicleId as any)?.message} required>
                   <SelectInput {...register("vehicleId")} error={!!errors.vehicleId}>
@@ -155,40 +155,40 @@ export default function CreateRepairPage() {
             </div>
 
             {/* Section 2: Priority */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Priority</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Priority</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {PRIORITIES.map(p => (
                   <button key={p} type="button" onClick={() => setValue("priority", p, { shouldDirty: true })}
-                    className={`p-3 rounded-xl border text-center transition-all ${priority === p ? "border-[#B8860B] bg-[#B8860B]/10" : "border-[#E8E2D9] hover:border-[#B8860B]/30"}`}>
+                    className={`p-3 rounded-xl border text-center transition-all ${priority === p ? "border-[#B8860B] bg-[#B8860B]/10" : "border-[#DCE5E0] hover:border-[#B8860B]/30"}`}>
                     <div className={`text-lg ${PRIORITY_META[p].color}`}>{PRIORITY_META[p].icon}</div>
-                    <div className={`text-xs font-bold mt-1 ${priority === p ? "text-[#B8860B]" : "text-[#6B6560]"}`}>{p}</div>
-                    <div className="text-[10px] text-[#9C9590] mt-0.5 leading-tight">{PRIORITY_META[p].desc}</div>
+                    <div className={`text-xs font-bold mt-1 ${priority === p ? "text-brand-accent-foreground" : "text-[#526158]"}`}>{p}</div>
+                    <div className="text-xs text-[#526158] mt-0.5 leading-tight">{PRIORITY_META[p].desc}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Section 3: Fault & Repair */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Fault & Repair Details</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Fault & Repair Details</h2>
               <Field label="Fault Description" error={(errors.faultDesc as any)?.message} required hint="What failed or broke — as reported by driver">
                 <textarea {...register("faultDesc")} rows={3} placeholder="e.g. Engine overheating, brake failure, burst tyre…"
-                  className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none transition-colors resize-none ${errors.faultDesc ? "border-red-700/60" : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`} />
+                  className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none transition-colors resize-none ${errors.faultDesc ? "border-red-700/60" : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`} />
               </Field>
               <Field label="Repair Description" hint="What was done to fix it — fill when repair is completed">
                 <textarea {...register("repairDesc")} rows={2} placeholder="e.g. Replaced radiator hose, bled brake lines…"
-                  className="w-full bg-[#F8F6F1] border border-[#E8E2D9] rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none focus:border-[#B8860B]/50 resize-none" />
+                  className="w-full bg-[#F3F6F4] border border-[#DCE5E0] rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none focus:border-[#B8860B]/50 resize-none" />
               </Field>
             </div>
 
             {/* Section 4: Status & Dates */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Status & Timeline</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Status & Timeline</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {STATUSES.map(s => (
                   <button key={s} type="button" onClick={() => setValue("status", s, { shouldDirty: true })}
-                    className={`py-2 px-3 rounded-lg border text-[10px] font-bold uppercase tracking-wider transition-all ${status === s ? "border-[#B8860B] bg-[#B8860B]/10 text-[#B8860B]" : "border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825] hover:border-[#B8860B]/30"}`}>
+                    className={`py-2 px-3 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all ${status === s ? "border-[#B8860B] bg-[#B8860B]/10 text-brand-accent-foreground" : "border-[#DCE5E0] text-[#526158] hover:text-[#33443B] hover:border-[#B8860B]/30"}`}>
                     {s.replace("_", " ")}
                   </button>
                 ))}
@@ -204,8 +204,8 @@ export default function CreateRepairPage() {
             </div>
 
             {/* Section 5: Cost & Garage */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">Cost & Garage</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Cost & Garage</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Field label="Labour Cost (₦)">
                   <TextInput {...register("laborCost", { valueAsNumber: true })} type="number" step="0.01" placeholder="0.00" />
@@ -214,7 +214,7 @@ export default function CreateRepairPage() {
                   <TextInput {...register("partsCost", { valueAsNumber: true })} type="number" step="0.01" placeholder="0.00" />
                 </Field>
                 <Field label="Total Cost (₦)" hint="Auto-computed">
-                  <div className="w-full bg-[#F8F6F1]/60 border border-[#EDE8E0] rounded-lg px-3 py-2.5 text-xs font-mono text-[#B8860B] font-bold">
+                  <div className="w-full bg-[#F3F6F4]/60 border border-[#E3EAE6] rounded-lg px-3 py-2.5 text-xs font-mono text-brand-accent-foreground font-bold">
                     ₦{totalCost.toLocaleString("en-NG", { minimumFractionDigits: 2 })}
                   </div>
                   <input type="hidden" {...register("totalCost", { valueAsNumber: true })} />
@@ -229,16 +229,16 @@ export default function CreateRepairPage() {
                 </Field>
               </div>
               <Field label="Notes">
-                <textarea {...register("notes")} rows={2} placeholder="Any additional notes…" className="w-full bg-[#F8F6F1] border border-[#E8E2D9] rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none focus:border-[#B8860B]/50 resize-none" />
+                <textarea {...register("notes")} rows={2} placeholder="Any additional notes…" className="w-full bg-[#F3F6F4] border border-[#DCE5E0] rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none focus:border-[#B8860B]/50 resize-none" />
               </Field>
             </div>
 
             <div className="flex items-center gap-3 pb-10">
-              <button type="submit" disabled={loading} className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#1C1917] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 flex items-center gap-2">
+              <button type="submit" disabled={loading} className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#17221D] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 flex items-center gap-2">
                 {loading && <div className="w-3.5 h-3.5 border-2 border-[#0D1117] border-t-transparent rounded-full animate-spin" />}
                 {loading ? "Saving…" : "Log Repair"}
               </button>
-              <button type="button" onClick={() => router.back()} className="px-6 py-2.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] transition-colors">Cancel</button>
+              <button type="button" onClick={() => router.back()} className="px-6 py-2.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] transition-colors">Cancel</button>
             </div>
           </motion.form>
         </div>

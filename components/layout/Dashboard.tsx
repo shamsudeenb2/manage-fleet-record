@@ -23,8 +23,8 @@ import Navbar  from "./Navbar";
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="flex h-screen bg-[#F8F6F1] overflow-hidden"
-      style={{ fontFamily: "'DM Mono', 'Fira Mono', monospace" }}
+      className="flex h-screen bg-background overflow-hidden"
+
     >
       {/* ── Sidebar (fixed width on desktop) ── */}
       <Sidebar />

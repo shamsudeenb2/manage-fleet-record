@@ -53,18 +53,17 @@ Verified against the route handlers, Prisma schema, and page components in this 
 
 ## Test Coverage
 
-**There are no automated tests in this repository.** There is no test runner configured (no Jest/Vitest/Playwright dependency), no `test` script in [package.json](package.json), and no `*.test.*`/`*.spec.*` files anywhere in the source tree. `.gitignore` reserves a `/coverage` path, but nothing currently generates it. All verification during development appears to have been manual. This is the most significant gap in the project as it stands — the fuel/CO₂/cost math in particular ([components/utils/fuelCalculations.ts](components/utils/fuelCalculations.ts), [app/lib/cost-utils.ts](app/lib/cost-utils.ts)) is pure and easily unit-testable, and would be the highest-value place to start.
+Tests use Vitest and run with `pnpm test`. Unit coverage exercises the pure fuel calculations in [components/utils/fuelCalculations.ts](components/utils/fuelCalculations.ts) and dashboard trip rollups in [app/lib/dashboard-trip-aggregates.ts](app/lib/dashboard-trip-aggregates.ts). Authenticated API integration and browser-level flows are not yet covered.
 
 ## Known Limitations
 
 Being direct about the current state rather than glossing over it:
 
-- **No test suite** (see above).
-- **Fingerprint capture UI is disabled.** The scanner page ([app/(pages)/(admin)/drivers/capture-fingerprint/[id]/page.tsx](<app/(pages)/(admin)/drivers/capture-fingerprint/[id]/page.tsx>)) is ~490 lines, entirely commented out except for a "skip fingerprint capture" fallback. The backing API route works; the UI to drive it does not currently render.
-- **Several files carry dead, commented-out earlier drafts alongside the live implementation** — e.g. [app/page.tsx](app/page.tsx) (login page, ~550 lines, two abandoned drafts before the active one), [app/api/vehicles/route.ts](app/api/vehicles/route.ts), and [components/lib/db.ts](components/lib/db.ts). The apps still function correctly (only the last definition of a given export is live), but the files should be cleaned up.
-- **`components/lib/db.ts` does not use the standard Next.js singleton pattern** for `PrismaClient` (the singleton version is present but commented out). In `next dev`, this risks exhausting the Postgres connection pool across hot reloads.
+- **Test coverage is unit-focused** (see above); authenticated API and browser flows are not yet covered.
+- **Fingerprint capture depends on the DigitalPersona Lite Client** being installed and available to the browser; the page displays a fallback error when the scanner SDK cannot initialize.
 - **File uploads are written to the local filesystem** (`public/uploads`) rather than object storage. This works for a traditional server deployment but will not persist on serverless/ephemeral platforms — see [Deployment](#deployment).
-- **ESLint errors don't fail the build** — `next.config.ts` sets `eslint.ignoreDuringBuilds: true`.
+- **The production build skips linting** — `next.config.ts` sets `eslint.ignoreDuringBuilds: true`; the GitHub Actions workflow runs lint as a separate CI check.
+- **Full-project ESLint has legacy violations.** CI currently gates the shared feature, API helpers, calculations, and tests with `pnpm lint:ci`, while TypeScript checking still covers the full project.
 - **No `.env.example`** is committed. Required environment variables are documented below from what the code actually reads.
 - A stray `text` file at the repo root contains an unused draft of a different Prisma schema (inventory/work-order models) that was never wired up — safe to ignore or delete.
 
@@ -131,7 +130,9 @@ Visit [http://localhost:3000](http://localhost:3000).
 ```bash
 pnpm build   # production build (Turbopack)
 pnpm start   # run the production build
-pnpm lint    # ESLint (not enforced at build time — see Known Limitations)
+pnpm lint    # Full-project ESLint
+pnpm lint:ci # Focused ESLint check used by CI
+pnpm test    # Vitest unit tests
 ```
 
 ## Deployment
@@ -149,7 +150,7 @@ General deploy checklist:
 4. Run `pnpm prisma migrate deploy`, then `pnpm build && pnpm start` (or your platform's Next.js build step).
 5. Ensure `public/uploads` is on a persistent, writable volume.
 
-The repo has no CI/CD configuration (no `.github/workflows`) — deployment is currently manual.
+GitHub Actions runs lint, unit tests, and TypeScript checks on pushes and pull requests. Deployment remains manual.
 
 ## Screenshots / Demo
 
@@ -167,13 +168,16 @@ app/
   (pages)/manager/     # Manager route group: read/limited-write views of the same resources
   (pages)/data-entry/  # Data-entry role: trip logging only
   api/                 # REST route handlers (auth, vehicles, trips, maintenance, dashboard)
+  api/_lib/            # Shared API authentication, validation, and error helpers
   config/auth.ts       # NextAuth config + getSession()
-  lib/                 # auth (bcrypt), token (reset tokens), mailer (Nodemailer), cost-utils
+  lib/                 # auth, token, mailer, cost utilities, dashboard trip aggregates
 components/
+  features/            # Shared role-aware feature screens
   ui/                  # shadcn-style Radix primitives (button, dialog, card, calendar, ...)
   layout/              # Sidebar, Navbar, Dashboard shell
   validators/          # Zod schemas shared by forms and API routes
   utils/                # fuel/CO₂ calculation utilities
+tests/                 # Vitest unit tests
 prisma/
   schema.prisma         # Data model
   migrations/            # One migration currently checked in

@@ -2,7 +2,8 @@
 // src/app/api/dashboard/route.ts
 import { NextResponse } from "next/server";
 import prisma from "@/components/lib/db";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
+import { aggregateDashboardTrips } from "@/app/lib/dashboard-trip-aggregates";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function parseDate(s?: string | null): Date | null {
@@ -14,15 +15,23 @@ function startOf(d: Date) { const r = new Date(d); r.setHours(0,0,0,0);      ret
 function endOf(d: Date)   { const r = new Date(d); r.setHours(23,59,59,999); return r; }
 function addDays(d: Date, n: number) { return new Date(d.getTime() + n * 86_400_000); }
 
+// Keep requested windows to at most 366 calendar days; the default remains 30 days.
+const MAX_RANGE_DAYS = 366;
+
 export async function GET(req: Request) {
   try {
-    const session = await getSession();
-    if (!session) return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const url   = new URL(req.url);
     const now   = new Date();
-    const start = startOf(parseDate(url.searchParams.get("from")) ?? addDays(now, -30));
-    const end   = endOf(parseDate(url.searchParams.get("to"))     ?? now);
+    let start = startOf(parseDate(url.searchParams.get("from")) ?? addDays(now, -30));
+    const end = endOf(parseDate(url.searchParams.get("to")) ?? now);
+    if (start <= end) {
+      const earliestStart = startOf(new Date(end));
+      earliestStart.setDate(earliestStart.getDate() - (MAX_RANGE_DAYS - 1));
+      if (start < earliestStart) start = earliestStart;
+    }
 
     // ── 1. Fleet totals (all-time, unfiltered) ─────────────────────────────────
     const [totalVehicles, totalDrivers] = await Promise.all([
@@ -31,46 +40,43 @@ export async function GET(req: Request) {
     ]);
 
     // ── 2. Trips in range ──────────────────────────────────────────────────────
-    const tripsInRange = await prisma.trip.findMany({
-      where:  { despatchDate: { gte: start, lte: end } },
-      select: {
-        id: true, vehicleId: true, driverId: true,
-        despatchDate: true, status: true,
-        totaldistanceKm: true, odoStart: true, odoEnd: true,
-        loadingPlant: true, destination: true,
-        totalFuelCost: true, totalCO2Kg: true,
-        fuels: { select: { type: true, qtyGiven: true, fuelCost: true } },
-        driver:  { select: { id: true, name: true, profileImage: true, phone: true } },
-        vehicle: { select: { id: true, plateNumber: true, cap_no: true } },
-      },
-    });
+    const tripRangeWhere = { despatchDate: { gte: start, lte: end } };
+    const [totalTrips, tripsInRange] = await Promise.all([
+      prisma.trip.count({ where: tripRangeWhere }),
+      prisma.trip.findMany({
+        where: tripRangeWhere,
+        select: {
+          vehicleId: true, driverId: true,
+          despatchDate: true, status: true,
+          totaldistanceKm: true, odoStart: true, odoEnd: true, totalCO2Kg: true,
+          loadingPlant: true, destination: true,
+          fuels: { select: { type: true, qtyGiven: true, fuelCost: true } },
+          driver:  { select: { id: true, name: true, profileImage: true, phone: true } },
+          vehicle: { select: { id: true, plateNumber: true, cap_no: true } },
+        },
+      }),
+    ]);
 
 
-    const dist = (t: any) =>
-      t.totaldistanceKm ?? ((t.odoEnd && t.odoStart) ? t.odoEnd - t.odoStart : 0);
-
-    const totalTrips    = tripsInRange.length;
-    const totalDistance = +tripsInRange.reduce((s:number, t) => s + (dist(t) || 0), 0).toFixed(2);
-
-    const activeVehicleIdSet = new Set(tripsInRange.map(t => t.vehicleId));
-    const activeVehicles     = activeVehicleIdSet.size;
+    const {
+      totalDistance,
+      activeVehicles,
+      fuelByType,
+      totalFuelGiven,
+      totalFuelCost,
+      fleetFuelEfficiency,
+      estimatedCO2Kg,
+      topVehicles,
+      topDrivers,
+      topFuelVehicles,
+      fuelTrend,
+      fuelTypes,
+      monthlyTripTrend,
+      loadingPlantChart,
+      destinationChart,
+      tripStatusChart,
+    } = aggregateDashboardTrips(tripsInRange);
     const idleVehicles       = Math.max(0, totalVehicles - activeVehicles);
-
-    // ── 3. Fuel breakdown ──────────────────────────────────────────────────────
-    const fuelByType: Record<string, { qtyGiven: number; fuelCost: number }> = {};
-    for (const t of tripsInRange) {
-      for (const f of t.fuels) {
-        if (!fuelByType[f.type]) fuelByType[f.type] = { qtyGiven: 0, fuelCost: 0 };
-        fuelByType[f.type].qtyGiven += f.qtyGiven ?? 0;
-        fuelByType[f.type].fuelCost += f.fuelCost ?? 0;
-      }
-    }
-
-    console.log("fuel type", fuelByType["DIESEL"])
-    const totalFuelGiven      = +Object.values(fuelByType).reduce((s:number, v) => s + v.qtyGiven, 0).toFixed(2);
-    const totalFuelCost       = +Object.values(fuelByType).reduce((s:number, v) => s + v.fuelCost, 0).toFixed(2);
-    const fleetFuelEfficiency = totalFuelGiven > 0 ? +(totalDistance / totalFuelGiven).toFixed(2) : 0;
-    const estimatedCO2Kg      = +tripsInRange.reduce((s:number, t) => s + (t.totalCO2Kg ?? 0), 0).toFixed(2);
 
     // ── 4. Maintenance costs ──────────────────────────────────────────────────
     const [repairAgg, serviceAgg, partsAgg, tireAgg] = await Promise.all([
@@ -130,39 +136,12 @@ export async function GET(req: Request) {
     const soon = addDays(now, 30);
     const vehiclesDueService = await prisma.service.findMany({
       where:  { nextServiceDate: { lte: soon }, deletedAt: null },
-      include:{vehicle:{
-        select: { id: true, plateNumber: true, cap_no: true, currentOdo: true },
-      }},
+      select: {
+        id: true, nextServiceDate: true, nextServiceKm: true,
+        vehicle: { select: { id: true, plateNumber: true, cap_no: true, currentOdo: true } },
+      },
       orderBy:{ nextServiceDate: "asc" },
     });
-
-    // ── 9. Top vehicles & drivers ──────────────────────────────────────────────
-    const vehicleTripMap = new Map<string, { count: number; km: number; fuelQty: number; fuelCost: number; vehicle: any }>();
-    const driverTripMap  = new Map<string, { count: number; km: number; driver: any }>();
-
-    for (const t of tripsInRange) {
-      const d = dist(t) || 0;
-      // vehicles
-      const prev = vehicleTripMap.get(t.vehicleId) ?? { count: 0, km: 0, fuelQty: 0, fuelCost: 0, vehicle: t.vehicle };
-      const fQty  = t.fuels.reduce((s:number, f) => s + (f.qtyGiven ?? 0), 0);
-      const fCost = t.fuels.reduce((s:number, f) => s + (f.fuelCost ?? 0), 0);
-      vehicleTripMap.set(t.vehicleId, { count: prev.count + 1, km: prev.km + d, fuelQty: prev.fuelQty + fQty, fuelCost: prev.fuelCost + fCost, vehicle: prev.vehicle ?? t.vehicle });
-      // drivers
-      if (t.driverId) {
-        const pd = driverTripMap.get(t.driverId) ?? { count: 0, km: 0, driver: t.driver };
-        driverTripMap.set(t.driverId, { count: pd.count + 1, km: pd.km + d, driver: pd.driver ?? t.driver });
-      }
-    }
-
-    const topVehicles = [...vehicleTripMap.values()].sort((a,b)=>b.count-a.count).slice(0,5).map(v=>({
-      vehicle: v.vehicle, trips: v.count, km: +v.km.toFixed(1), fuelQty: +v.fuelQty.toFixed(2), fuelCost: +v.fuelCost.toFixed(2),
-    }));
-    const topDrivers = [...driverTripMap.values()].sort((a,b)=>b.count-a.count).slice(0,5).map(d=>({
-      driver: d.driver, trips: d.count, km: +d.km.toFixed(1),
-    }));
-    const topFuelVehicles = [...vehicleTripMap.values()].sort((a,b)=>b.fuelCost-a.fuelCost).slice(0,5).map(v=>({
-      vehicle: v.vehicle, qty: +v.fuelQty.toFixed(2), cost: +v.fuelCost.toFixed(2),
-    }));
 
     // ── 10. License alerts ─────────────────────────────────────────────────────
     const [expiredDrivers, aboutToExpireDrivers] = await Promise.all([
@@ -175,66 +154,6 @@ export async function GET(req: Request) {
         select: { id:true, name:true, licenseExp:true, phone:true },
       }),
     ]);
-
-    // ── 11. Chart data ─────────────────────────────────────────────────────────
-    const monthlyTripMap:  Record<string, number>                   = {};
-    const fuelTrendMap: Record<string, Record<string, { cost: number; qty: number }>> = {};
-    const plantMap:        Record<string, number>                   = {};
-    const destMap:         Record<string, number>                   = {};
-    const statusMap:       Record<string, number>                   = {};
-
-    // for (const t of tripsInRange) {
-    //   const month = new Date(t.despatchDate).toISOString().slice(0,7);
-    //   monthlyTripMap[month] = (monthlyTripMap[month] ?? 0) + 1;
-    //   if (t.loadingPlant) plantMap[t.loadingPlant] = (plantMap[t.loadingPlant] ?? 0) + 1;
-    //   if (t.destination)  destMap[t.destination]   = (destMap[t.destination]   ?? 0) + 1;
-    //   statusMap[t.status || "UNKNOWN"] = (statusMap[t.status || "UNKNOWN"] ?? 0) + 1;
-    //   for (const f of t.fuels) {
-    //     if (!fuelTrendMap[month]) fuelTrendMap[month] = { cost: 0, qty: 0 };
-    //     fuelTrendMap[month].cost += f.fuelCost ?? 0;
-    //     fuelTrendMap[month].qty  += f.qtyGiven ?? 0;
-    //   }
-    // }
-    for (const t of tripsInRange) {
-      const month = new Date(t.despatchDate).toISOString().slice(0, 7);
-      monthlyTripMap[month] = (monthlyTripMap[month] ?? 0) + 1;
-      if (t.loadingPlant) plantMap[t.loadingPlant] = (plantMap[t.loadingPlant] ?? 0) + 1;
-      if (t.destination)  destMap[t.destination]   = (destMap[t.destination]   ?? 0) + 1;
-      statusMap[t.status || "UNKNOWN"] = (statusMap[t.status || "UNKNOWN"] ?? 0) + 1;
-
-      for (const f of t.fuels) {
-        if (!fuelTrendMap[month]) fuelTrendMap[month] = {};
-        const type = f.type ?? "UNKNOWN";
-        if (!fuelTrendMap[month][type]) fuelTrendMap[month][type] = { cost: 0, qty: 0 };
-        fuelTrendMap[month][type].cost += f.fuelCost ?? 0;
-        fuelTrendMap[month][type].qty  += f.qtyGiven ?? 0;
-      }
-    }
-    // Flatten into chart-friendly rows: { month, DIESEL_cost, DIESEL_qty, PETROL_cost, ... }
-    // Also collect all unique fuel types seen
-    const allFuelTypes = [...new Set(
-      Object.values(fuelTrendMap).flatMap(m => Object.keys(m))
-    )].sort();
-
-    const fuelTrend = Object.entries(fuelTrendMap)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([month, byType]) => {
-        const row: Record<string, any> = { month };
-        for (const type of allFuelTypes) {
-          row[`${type}_cost`] = byType[type]?.cost ?? 0;
-          row[`${type}_qty`]  = byType[type]?.qty  ?? 0;
-        }
-        return row;
-      });
-
-// Include fuelTypes list so the frontend knows which keys to render
-// Return alongside fuelTrend:
-// fuelTrend, fuelTypes: allFuelTypes
-    const monthlyTripTrend  = Object.entries(monthlyTripMap).sort(([a],[b])=>a.localeCompare(b)).map(([month,count])=>({month,count}));
-    // const fuelTrend         = Object.entries(fuelTrendMap).sort(([a],[b])=>a.localeCompare(b)).map(([month,v])=>({month,...v}));
-    const loadingPlantChart = Object.entries(plantMap).sort(([,a],[,b])=>b-a).slice(0,10).map(([name,value])=>({name,value}));
-    const destinationChart  = Object.entries(destMap).sort(([,a],[,b])=>b-a).slice(0,8).map(([name,value])=>({name,value}));
-    const tripStatusChart   = Object.entries(statusMap).map(([name,value])=>({name,value}));
 
     // ── 12. Monthly maintenance cost trend (split by category) ────────────────
     const [repairsForTrend, servicesForTrend, partsForTrend] = await Promise.all([
@@ -322,7 +241,7 @@ export async function GET(req: Request) {
         },
 
         fuelTrend,        // array of { month, DIESEL_cost, DIESEL_qty, PETROL_cost, ... }
-        fuelTypes: allFuelTypes,  // ["CNG", "DIESEL", "PETROL", ...]
+        fuelTypes,  // ["CNG", "DIESEL", "PETROL", ...]
 
         tires: { fitted: tiresFitted, replaced: tiresReplaced, retreaded: tiresRetreaded, scrapped: tiresScrapped },
 
@@ -367,8 +286,7 @@ export async function GET(req: Request) {
       },
     }, { status: 200 });
 
-  } catch (err: any) {
-    console.error("[dashboard GET]", err);
-    return NextResponse.json({ ok: false, message: err?.message ?? "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[dashboard GET]");
   }
 }

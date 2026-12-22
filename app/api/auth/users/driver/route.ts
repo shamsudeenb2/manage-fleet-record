@@ -5,7 +5,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/components/lib/db";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const CreateDriverSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -26,6 +26,8 @@ const CreateDriverSchema = z.object({
 // ── GET: List drivers with pagination + search ──────────────────────────
 export async function GET(req: Request) {
   try {
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
     const url = new URL(req.url);
     const page   = Math.max(1, Number(url.searchParams.get("page")  ?? 1));
     const limit  = Math.min(Math.max(1, Number(url.searchParams.get("limit") ?? 10)), 100);
@@ -65,29 +67,18 @@ export async function GET(req: Request) {
       { ok: true, items, total, page, limit, pages: Math.ceil(total / limit) },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[drivers GET]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[drivers GET]");
   }
 }
 
 // ── POST: Create (onboard) a new driver ────────────────────────────────
 export async function POST(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await req.json().catch(() => ({}));
-    const parsed = CreateDriverSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const auth = await requireRole("ADMIN", "DATA_ENTRY");
+    if (auth.response) return auth.response;
+    const parsed = await parseJson(req, CreateDriverSchema);
+    if (parsed.response) return parsed.response;
 
     const {
       name, phone, address, profileImage, licenseNo, licenseExp,
@@ -132,8 +123,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ ok: true, driver: created }, { status: 201 });
-  } catch (err: any) {
-    console.error("[drivers POST]", err);
-    return NextResponse.json({ ok: false, message: err?.message ?? "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[drivers POST]");
   }
 }

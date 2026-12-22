@@ -2,7 +2,7 @@
 import { NextResponse, NextRequest } from "next/server";
 import  prisma  from "@/components/lib/db";
 import { z } from "zod";
-import  {getSession}  from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 import { addDays, startOfDay, endOfDay } from "date-fns";
 
 const UpdateDriverSchema = z.object({
@@ -87,12 +87,8 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const session = await getSession();
-    if (!session)
-      return NextResponse.json(
-        { ok: false, message: "Unauthorized" },
-        { status: 401 }
-      );
+    const auth = await requireRole("ADMIN", "MANAGER", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const {id}  = await params;
     const url = new URL(req.url);
@@ -696,12 +692,8 @@ export async function GET(
       },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[driver-details GET]", err);
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[driver-details GET]");
   }
 }
 
@@ -712,25 +704,13 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const session = await getSession();
-    const sessionRole   = (session as any)?.user?.role;
-    const sessionUserId = (session as any)?.user?.id;
-
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes(sessionRole)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN", "DATA_ENTRY");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
-    const body   = await req.json().catch(() => ({}));
-    const parsed = UpdateDriverSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const parsed = await parseJson(req, UpdateDriverSchema);
+    if (parsed.response) return parsed.response;
 
     // Verify driver exists and is not deleted
     const existing = await prisma.driver.findUnique({
@@ -775,12 +755,8 @@ export async function PATCH(
     });
 
     return NextResponse.json({ ok: true, driver: updated }, { status: 200 });
-  } catch (err: any) {
-    console.error("[driver PATCH]", err);
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[driver PATCH]");
   }
 }
 
@@ -790,10 +766,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const { id } = await params;
 
@@ -834,8 +808,7 @@ export async function DELETE(
     });
 
     return NextResponse.json({ ok: true, message: "Driver deleted" }, { status: 200 });
-  } catch (err: any) {
-    console.error("[driver DELETE]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[driver DELETE]");
   }
 }

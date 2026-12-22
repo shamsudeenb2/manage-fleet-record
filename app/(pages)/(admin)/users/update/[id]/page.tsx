@@ -74,7 +74,7 @@
 //         toast.error(err?.message || "Failed to load");
 //       } finally { setLoading(false); }
 //     }
-  
+
 //     useEffect(()=>{ load() }, [id]);
 //   useEffect(() => {
 //     // create preview when file selected
@@ -288,12 +288,12 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-widest text-[#6B6560]">
+      <label className="block text-xs font-semibold uppercase tracking-widest text-[#526158]">
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
-      {error && <p className="text-[10px] text-red-400">{error}</p>}
+      {hint && !error && <p className="text-xs text-[#526158]">{hint}</p>}
+      {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -305,10 +305,10 @@ function TextInput({
   return (
     <input
       {...props}
-      className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917] placeholder-[#B0AAA4] focus:outline-none transition-colors ${
+      className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D] placeholder-[#526158] focus:outline-none transition-colors ${
         error
           ? "border-red-700/60 focus:border-red-500"
-          : "border-[#E8E2D9] focus:border-[#B8860B]/50"
+          : "border-[#DCE5E0] focus:border-[#B8860B]/50"
       }`}
     />
   );
@@ -344,8 +344,8 @@ function PasswordStrength({ password }: { password?: string }) {
           {checks.map((c) => (
             <span
               key={c.label}
-              className={`text-[10px] flex items-center gap-1 ${
-                c.ok ? "text-emerald-400" : "text-[#9C9590]"
+              className={`text-xs flex items-center gap-1 ${
+                c.ok ? "text-emerald-400" : "text-[#526158]"
               }`}
             >
               <span>{c.ok ? "✓" : "○"}</span>
@@ -353,7 +353,7 @@ function PasswordStrength({ password }: { password?: string }) {
             </span>
           ))}
         </div>
-        <span className="text-[10px] font-semibold" style={{ color }}>
+        <span className="text-xs font-semibold" style={{ color }}>
           {label}
         </span>
       </div>
@@ -387,7 +387,7 @@ const ROLES = [
 ];
 
 const ROLE_STYLES: Record<string, string> = {
-  ADMIN: "bg-[#B8860B]/20 text-[#B8860B] border border-[#B8860B]/30",
+  ADMIN: "bg-[#B8860B]/20 text-brand-accent-foreground border border-[#B8860B]/30",
   DATA_ENTRY: "bg-[#3E6B8C]/20 text-sky-400 border border-[#3E6B8C]/30",
   DRIVER: "bg-[#5C9669]/20 text-emerald-400 border border-[#5C9669]/30",
 };
@@ -525,10 +525,10 @@ export default function EditUserPage() {
   if (fetchLoading) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F8F6F1] flex items-center justify-center">
+        <div className="min-h-screen bg-[#F3F6F4] flex items-center justify-center">
           <div className="space-y-3 text-center">
             <div className="w-10 h-10 border-2 border-[#B8860B] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-[#9C9590] text-sm tracking-wider">LOADING USER</p>
+            <p className="text-[#526158] text-sm tracking-wider">LOADING USER</p>
           </div>
         </div>
       </DashboardLayout>
@@ -541,22 +541,22 @@ export default function EditUserPage() {
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
       <div
-        className="min-h-screen bg-[#F8F6F1] text-[#1C1917]"
-        style={{ fontFamily: "'DM Mono', 'Fira Mono', monospace" }}
+        className="min-h-screen bg-[#F3F6F4] text-[#17221D]"
+
       >
         {/* ── HEADER ── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/80 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/80 backdrop-blur sticky top-0 z-30">
           <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.back()}
-                className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg"
+                className="text-[#526158] hover:text-[#17221D] transition-colors text-lg"
               >
                 ←
               </button>
               <div>
                 <h1 className="text-base font-bold tracking-wider">Edit User</h1>
-                <p className="text-xs text-[#9C9590] mt-0.5">
+                <p className="text-xs text-[#526158] mt-0.5">
                   {isSelf ? "Editing your own account" : `Updating user account`}
                   {userMeta?.updatedAt && (
                     <span>
@@ -574,8 +574,8 @@ export default function EditUserPage() {
 
             {/* Current role badge */}
             <span
-              className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                ROLE_STYLES[selectedRole] ?? "bg-zinc-700/30 text-[#6B6560] border border-zinc-600/30"
+              className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
+                ROLE_STYLES[selectedRole] ?? "bg-zinc-700/30 text-[#526158] border border-zinc-600/30"
               }`}
             >
               {selectedRole.replace("_", " ")}
@@ -593,8 +593,8 @@ export default function EditUserPage() {
             className="space-y-5"
           >
             {/* Profile image + basic info */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-5">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">
                 Basic Information
               </h2>
 
@@ -602,7 +602,7 @@ export default function EditUserPage() {
               <div className="flex items-center gap-5">
                 <div className="relative group flex-shrink-0">
                   <div
-                    className="w-20 h-20 rounded-full border-2 border-white/10 bg-[#F8F6F1] flex items-center justify-center overflow-hidden"
+                    className="w-20 h-20 rounded-full border-2 border-white/10 bg-[#F3F6F4] flex items-center justify-center overflow-hidden"
                     style={{
                       backgroundImage: displayImage ? `url(${displayImage})` : undefined,
                       backgroundSize: "cover",
@@ -610,13 +610,13 @@ export default function EditUserPage() {
                     }}
                   >
                     {!displayImage && (
-                      <span className="text-[#9C9590] text-2xl">
+                      <span className="text-[#526158] text-2xl">
                         {nameValue?.[0]?.toUpperCase() ?? "?"}
                       </span>
                     )}
                   </div>
                   <label className="absolute inset-0 rounded-full cursor-pointer flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <span className="text-[10px] text-[#1C1917] font-semibold">CHANGE</span>
+                    <span className="text-xs text-[#17221D] font-semibold">CHANGE</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -626,8 +626,8 @@ export default function EditUserPage() {
                   </label>
                 </div>
                 <div className="flex-1 space-y-1">
-                  <p className="text-xs text-[#2C2825] font-medium">Profile photo</p>
-                  <p className="text-[11px] text-[#9C9590]">
+                  <p className="text-xs text-[#33443B] font-medium">Profile photo</p>
+                  <p className="text-xs text-[#526158]">
                     Hover over the avatar to upload a new photo. PNG, JPG accepted.
                   </p>
                   <div className="flex gap-3">
@@ -635,7 +635,7 @@ export default function EditUserPage() {
                       <button
                         type="button"
                         onClick={() => { setPreview(null); setFileToUpload(null); }}
-                        className="text-[10px] text-red-400 hover:text-red-300 transition-colors"
+                        className="text-xs text-red-400 hover:text-red-300 transition-colors"
                       >
                         Discard new photo
                       </button>
@@ -644,14 +644,14 @@ export default function EditUserPage() {
                       <button
                         type="button"
                         onClick={() => setExistingImage(null)}
-                        className="text-[10px] text-red-400 hover:text-red-300 transition-colors"
+                        className="text-xs text-red-400 hover:text-red-300 transition-colors"
                       >
                         Remove photo
                       </button>
                     )}
                   </div>
                   {userMeta?.createdAt && (
-                    <p className="text-[10px] text-[#9C9590] pt-1">
+                    <p className="text-xs text-[#526158] pt-1">
                       Account created{" "}
                       {new Date(userMeta.createdAt).toLocaleDateString("en-NG", {
                         day: "2-digit",
@@ -688,9 +688,9 @@ export default function EditUserPage() {
             </div>
 
             {/* Password section */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-5">
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">
+                <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">
                   Password
                 </h2>
                 <button
@@ -702,10 +702,10 @@ export default function EditUserPage() {
                       setValue("confirmPassword", "");
                     }
                   }}
-                  className={`text-[10px] font-semibold px-2.5 py-1 rounded-lg border transition-colors ${
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-colors ${
                     changePassword
-                      ? "border-[#B8860B]/40 text-[#B8860B] bg-[#B8860B]/10"
-                      : "border-[#E8E2D9] text-[#9C9590] hover:text-[#2C2825]"
+                      ? "border-[#B8860B]/40 text-brand-accent-foreground bg-[#B8860B]/10"
+                      : "border-[#DCE5E0] text-[#526158] hover:text-[#33443B]"
                   }`}
                 >
                   {changePassword ? "✓ Changing password" : "Change password"}
@@ -713,11 +713,11 @@ export default function EditUserPage() {
               </div>
 
               {!changePassword ? (
-                <div className="flex items-center gap-3 py-3 px-4 bg-[#F8F6F1] rounded-lg border border-[#EDE8E0]">
+                <div className="flex items-center gap-3 py-3 px-4 bg-[#F3F6F4] rounded-lg border border-[#E3EAE6]">
                   <span className="text-lg">🔒</span>
                   <div>
-                    <p className="text-xs text-[#6B6560]">Password is set</p>
-                    <p className="text-[10px] text-[#9C9590]">
+                    <p className="text-xs text-[#526158]">Password is set</p>
+                    <p className="text-xs text-[#526158]">
                       Click "Change password" above to update it
                     </p>
                   </div>
@@ -735,7 +735,7 @@ export default function EditUserPage() {
                       <button
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9C9590] hover:text-[#2C2825] transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526158] hover:text-[#33443B] transition-colors"
                       >
                         {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
                       </button>
@@ -754,7 +754,7 @@ export default function EditUserPage() {
                       <button
                         type="button"
                         onClick={() => setShowConfirm((s) => !s)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9C9590] hover:text-[#2C2825] transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#526158] hover:text-[#33443B] transition-colors"
                       >
                         {showConfirm ? <EyeOff size={14} /> : <Eye size={14} />}
                       </button>
@@ -766,13 +766,13 @@ export default function EditUserPage() {
 
             {/* Role (admin only, cannot demote yourself) */}
             {isAdmin && (
-              <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
+              <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-[#6B6560]">
+                  <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">
                     Role & Permissions
                   </h2>
                   {isSelf && (
-                    <span className="text-[10px] text-amber-400 border border-amber-700/40 bg-amber-50 px-2 py-0.5 rounded">
+                    <span className="text-xs text-amber-400 border border-amber-700/40 bg-amber-50 px-2 py-0.5 rounded">
                       ⚠ You are editing your own role
                     </span>
                   )}
@@ -788,7 +788,7 @@ export default function EditUserPage() {
                         className={`relative text-left p-4 rounded-xl border transition-all ${
                           isSelected
                             ? "border-[#B8860B]/50 bg-[#B8860B]/5"
-                            : "border-[#E8E2D9] hover:border-white/10 bg-[#F8F6F1]"
+                            : "border-[#DCE5E0] hover:border-white/10 bg-[#F3F6F4]"
                         }`}
                       >
                         {isSelected && (
@@ -804,7 +804,7 @@ export default function EditUserPage() {
                         >
                           {r.label}
                         </div>
-                        <div className="text-[10px] text-[#9C9590] leading-relaxed">{r.desc}</div>
+                        <div className="text-xs text-[#526158] leading-relaxed">{r.desc}</div>
                       </button>
                     );
                   })}
@@ -825,7 +825,7 @@ export default function EditUserPage() {
               <motion.div
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-[10px] text-amber-400 bg-amber-900/10 border border-amber-700/30 rounded-lg px-3 py-2"
+                className="flex items-center gap-2 text-xs text-amber-400 bg-amber-900/10 border border-amber-700/30 rounded-lg px-3 py-2"
               >
                 <span>●</span> You have unsaved changes
               </motion.div>
@@ -836,7 +836,7 @@ export default function EditUserPage() {
               <button
                 type="submit"
                 disabled={submitLoading}
-                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#1C1917] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-6 py-2.5 rounded-lg text-xs bg-[#B8860B] text-[#17221D] font-bold hover:bg-[#C9960D] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {submitLoading && (
                   <div className="w-3.5 h-3.5 border-2 border-[#0D1117] border-t-transparent rounded-full animate-spin" />
@@ -846,7 +846,7 @@ export default function EditUserPage() {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="px-6 py-2.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560] hover:text-[#1C1917] hover:border-[#B8860B]/30 transition-colors"
+                className="px-6 py-2.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158] hover:text-[#17221D] hover:border-[#B8860B]/30 transition-colors"
               >
                 Cancel
               </button>

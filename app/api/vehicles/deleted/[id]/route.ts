@@ -1,7 +1,7 @@
 // src/app/api/vehicles/restore/[id]/route.ts
 import {NextRequest, NextResponse } from "next/server";
 import prisma           from "@/components/lib/db";
-import { getSession }   from "@/app/config/auth";
+import { handleApiError, requireRole } from "@/app/api/_lib/route-utils";
 
 type Ctx = { params: { id: string } };
 
@@ -15,10 +15,8 @@ type Ctx = { params: { id: string } };
 //
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> } ) {
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized — admin only" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const  {id}  = await params;
 
@@ -85,11 +83,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       message: `Vehicle ${vehicle.plateNumber} restored successfully`,
       vehicle,
     });
-  } catch (err: any) {
-    console.error("[vehicles/restore PATCH]", err);
-    return NextResponse.json(
-      { ok: false, message: err?.message ?? "Server error" },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[vehicles/restore PATCH]");
   }
 }

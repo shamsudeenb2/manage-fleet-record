@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/components/lib/db";
-import { getSession } from "@/app/config/auth";
+import { handleApiError, parseJson, requireRole } from "@/app/api/_lib/route-utils";
 
 const FingerprintSchema = z.object({
   driverId:    z.string().uuid("Invalid driver ID"),
@@ -12,20 +12,10 @@ const FingerprintSchema = z.object({
 // ── POST: Save fingerprint for a driver ────────────────────────────────
 export async function POST(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || !["ADMIN", "DATA_ENTRY"].includes((session as any)?.user?.role)) {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await req.json().catch(() => ({}));
-    const parsed = FingerprintSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { ok: false, errors: parsed.error.format(), message: "Validation failed" },
-        { status: 400 }
-      );
-    }
+    const auth = await requireRole("ADMIN", "DATA_ENTRY");
+    if (auth.response) return auth.response;
+    const parsed = await parseJson(req, FingerprintSchema);
+    if (parsed.response) return parsed.response;
 
     const { driverId, fingerprint } = parsed.data;
 
@@ -49,22 +39,18 @@ export async function POST(req: Request) {
       { ok: true, success: true, id: updated.id, name: updated.name },
       { status: 200 }
     );
-  } catch (err: any) {
-    console.error("[fingerprint POST]", err);
-    return NextResponse.json(
-      { ok: false, error: "Failed to store biometric data", message: err?.message },
-      { status: 500 }
-    );
+  } catch (error: unknown) {
+    return handleApiError(error, "[fingerprint POST]", "Failed to store biometric data", {
+      error: "Failed to store biometric data",
+    });
   }
 }
 
 // ── DELETE: Clear fingerprint for a driver ─────────────────────────────
 export async function DELETE(req: Request) {
   try {
-    const session = await getSession();
-    if (!session || (session as any)?.user?.role !== "ADMIN") {
-      return NextResponse.json({ ok: false, message: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await requireRole("ADMIN");
+    if (auth.response) return auth.response;
 
     const url = new URL(req.url);
     const driverId = url.searchParams.get("driverId");
@@ -88,8 +74,7 @@ export async function DELETE(req: Request) {
     });
 
     return NextResponse.json({ ok: true, message: "Fingerprint cleared" }, { status: 200 });
-  } catch (err: any) {
-    console.error("[fingerprint DELETE]", err);
-    return NextResponse.json({ ok: false, message: "Server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return handleApiError(error, "[fingerprint DELETE]");
   }
 }

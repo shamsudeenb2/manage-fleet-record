@@ -56,12 +56,12 @@ function Field({ label, error, children, hint, required }: {
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[10px] font-bold uppercase tracking-widest text-[#9C9590]">
+      <label className="block text-xs font-bold uppercase tracking-widest text-[#526158]">
         {label}{required && <span className="text-red-400 ml-0.5">*</span>}
       </label>
       {children}
-      {hint  && !error && <p className="text-[10px] text-[#9C9590]">{hint}</p>}
-      {error &&           <p className="text-[10px] text-red-400">{error}</p>}
+      {hint  && !error && <p className="text-xs text-[#526158]">{hint}</p>}
+      {error &&           <p className="text-xs text-red-400">{error}</p>}
     </div>
   );
 }
@@ -70,11 +70,11 @@ function TextInput({ error, ...props }: React.InputHTMLAttributes<HTMLInputEleme
   return (
     <input
       {...props}
-      className={`w-full bg-[#F8F6F1] border rounded-lg px-3 py-2.5 text-xs text-[#1C1917]
-        placeholder-[#B0AAA4] focus:outline-none transition-colors
+      className={`w-full bg-[#F3F6F4] border rounded-lg px-3 py-2.5 text-xs text-[#17221D]
+        placeholder-[#526158] focus:outline-none transition-colors
         ${error
           ? "border-red-700/60 focus:border-red-500"
-          : "border-[#E8E2D9] focus:border-[#B8860B]/50"}`}
+          : "border-[#DCE5E0] focus:border-[#B8860B]/50"}`}
     />
   );
 }
@@ -82,11 +82,11 @@ function TextInput({ error, ...props }: React.InputHTMLAttributes<HTMLInputEleme
 function ReadField({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-[#9C9590]">{label}</p>
-      <div className="w-full bg-[#F8F6F1]/60 border border-[#EDE8E0] rounded-lg px-3 py-2.5 text-xs font-mono font-bold text-[#6B6560]">
+      <p className="text-xs font-bold uppercase tracking-widest text-[#526158]">{label}</p>
+      <div className="w-full bg-[#F3F6F4]/60 border border-[#E3EAE6] rounded-lg px-3 py-2.5 text-xs font-mono font-bold text-[#526158]">
         {value}
       </div>
-      {sub && <p className="text-[10px] text-[#9C9590]">{sub}</p>}
+      {sub && <p className="text-xs text-[#526158]">{sub}</p>}
     </div>
   );
 }
@@ -206,12 +206,12 @@ export default function EditVehiclePage() {
   if (notFound) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F8F6F1] flex items-center justify-center"
-          style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
+        <div className="min-h-screen bg-[#F3F6F4] flex items-center justify-center"
+          >
           <div className="text-center space-y-3">
             <p className="text-4xl">🚛</p>
-            <p className="text-[#2C2825] text-sm font-bold">Vehicle not found</p>
-            <p className="text-[#9C9590] text-xs">It may have been deleted or never existed.</p>
+            <p className="text-[#33443B] text-sm font-bold">Vehicle not found</p>
+            <p className="text-[#526158] text-xs">It may have been deleted or never existed.</p>
             <button onClick={() => router.push("/vehicles")}
               className="mt-4 px-4 py-2 rounded-lg bg-[#B8860B] text-[#0D1117] text-xs font-bold">
               Back to Vehicles
@@ -226,8 +226,8 @@ export default function EditVehiclePage() {
   if (fetching) {
     return (
       <DashboardLayout>
-        <div className="min-h-screen bg-[#F8F6F1]" style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
-          <div className="border-b border-[#E8E2D9] px-6 py-4 max-w-3xl mx-auto flex items-center gap-4">
+        <div className="min-h-screen bg-[#F3F6F4]" >
+          <div className="border-b border-[#DCE5E0] px-6 py-4 max-w-3xl mx-auto flex items-center gap-4">
             <Skeleton className="w-6 h-6" />
             <div className="space-y-1.5 flex-1">
               <Skeleton className="h-4 w-36" />
@@ -250,17 +250,17 @@ export default function EditVehiclePage() {
   return (
     <DashboardLayout>
       <Toaster theme="dark" position="top-right" />
-      <div className="min-h-screen bg-[#F8F6F1] text-[#1C1917]"
-        style={{ fontFamily: "'DM Mono','Fira Mono',monospace" }}>
+      <div className="min-h-screen bg-[#F3F6F4] text-[#17221D]"
+        >
 
         {/* ── Sticky header ─────────────────────────────────────────────────── */}
-        <div className="border-b border-[#E8E2D9] bg-[#F8F6F1]/90 backdrop-blur sticky top-0 z-30">
+        <div className="border-b border-[#DCE5E0] bg-[#F3F6F4]/90 backdrop-blur sticky top-0 z-30">
           <div className="max-w-3xl mx-auto px-6 py-4 flex items-center gap-4">
             <button onClick={() => router.back()}
-              className="text-[#9C9590] hover:text-[#1C1917] transition-colors text-lg leading-none">←</button>
+              className="text-[#526158] hover:text-[#17221D] transition-colors text-lg leading-none">←</button>
             <div className="flex-1 min-w-0">
               <h1 className="text-sm font-bold tracking-wider truncate">Edit Vehicle</h1>
-              <p className="text-[10px] text-[#9C9590] mt-0.5 truncate">
+              <p className="text-xs text-[#526158] mt-0.5 truncate">
                 {vehicle?.plateNumber} · {vehicle?.cap_no}
                 {vehicle?.make && ` · ${[vehicle.make, vehicle.model].filter(Boolean).join(" ")}`}
               </p>
@@ -274,8 +274,8 @@ export default function EditVehiclePage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: 0.15 }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E8E2D9]
-                    bg-white text-[10px] font-bold uppercase tracking-wider text-[#6B6560]"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DCE5E0]
+                    bg-white text-xs font-bold uppercase tracking-wider text-[#526158]"
                 >
                   {FUEL_TYPES.find(f => f.value === selectedFuel)?.icon ?? "⛽"} {selectedFuel}
                 </motion.div>
@@ -294,11 +294,11 @@ export default function EditVehiclePage() {
           >
 
             {/* ── Section 1: Vehicle Photo ─────────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560] mb-4">Vehicle Photo</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158] mb-4">Vehicle Photo</h2>
               <div className="flex items-center gap-5">
                 {/* Preview */}
-                <label className="relative w-20 h-20 rounded-xl border border-white/[0.08] bg-[#F8F6F1]
+                <label className="relative w-20 h-20 rounded-xl border border-white/[0.08] bg-[#F3F6F4]
                   flex items-center justify-center cursor-pointer overflow-hidden group flex-shrink-0">
                   {currentImg ? (
                     <img src={currentImg} alt="Vehicle" className="w-full h-full object-cover" />
@@ -307,7 +307,7 @@ export default function EditVehiclePage() {
                   )}
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100
                     transition-opacity flex items-center justify-center">
-                    <span className="text-[9px] text-[#1C1917] font-bold tracking-widest uppercase">Change</span>
+                    <span className="text-xs text-[#17221D] font-bold tracking-widest uppercase">Change</span>
                   </div>
                   <input
                     type="file" accept="image/*" className="hidden"
@@ -315,12 +315,12 @@ export default function EditVehiclePage() {
                   />
                 </label>
                 <div className="flex-1 space-y-1">
-                  <p className="text-xs text-[#2C2825] font-medium">Truck photo</p>
-                  <p className="text-[10px] text-[#9C9590]">Click the image to upload a new photo. PNG or JPG recommended.</p>
+                  <p className="text-xs text-[#33443B] font-medium">Truck photo</p>
+                  <p className="text-xs text-[#526158]">Click the image to upload a new photo. PNG or JPG recommended.</p>
                   {profilePreview && (
                     <button type="button"
                       onClick={() => { setProfilePreview(null); setProfileFile(null); }}
-                      className="text-[10px] text-red-400 hover:text-red-300 transition-colors">
+                      className="text-xs text-red-400 hover:text-red-300 transition-colors">
                       ✕ Remove new photo
                     </button>
                   )}
@@ -329,8 +329,8 @@ export default function EditVehiclePage() {
             </div>
 
             {/* ── Section 2: Vehicle Identity ──────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Vehicle Identity</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Vehicle Identity</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Field label="Plate Number" required error={errors.plateNumber?.message}>
                   <TextInput
@@ -373,8 +373,8 @@ export default function EditVehiclePage() {
             </div>
 
             {/* ── Section 3: Fuel Configuration ───────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Fuel Configuration</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Fuel Configuration</h2>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {FUEL_TYPES.map((f) => {
                   const isSelected = selectedFuel === f.value;
@@ -385,7 +385,7 @@ export default function EditVehiclePage() {
                       className={`relative text-left p-3 rounded-xl border transition-all
                         ${isSelected
                           ? "border-[#B8860B]/50 bg-[#B8860B]/5"
-                          : "border-[#E8E2D9] hover:border-white/10 bg-[#F8F6F1]"}`}
+                          : "border-[#DCE5E0] hover:border-white/10 bg-[#F3F6F4]"}`}
                     >
                       {isSelected && (
                         <motion.div
@@ -399,11 +399,11 @@ export default function EditVehiclePage() {
                             style={{ background: f.color }} />
                         )}
                         <div className="text-lg mb-1">{f.icon}</div>
-                        <div className="text-[10px] font-bold uppercase tracking-wider"
+                        <div className="text-xs font-bold uppercase tracking-wider"
                           style={{ color: isSelected ? f.color : "#71717a" }}>
                           {f.label}
                         </div>
-                        <div className="text-[9px] text-[#9C9590] mt-0.5 leading-tight">{f.desc}</div>
+                        <div className="text-xs text-[#526158] mt-0.5 leading-tight">{f.desc}</div>
                       </div>
                     </button>
                   );
@@ -429,8 +429,8 @@ export default function EditVehiclePage() {
             </div>
 
             {/* ── Section 4: Read-only context ─────────────────────────── */}
-            <div className="bg-white border border-[#E8E2D9] rounded-xl p-6 space-y-4">
-              <h2 className="text-[10px] font-bold uppercase tracking-widest text-[#6B6560]">Fleet Context</h2>
+            <div className="bg-white border border-[#DCE5E0] rounded-xl p-6 space-y-4">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-[#526158]">Fleet Context</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <ReadField
                   label="Odometer"
@@ -450,12 +450,12 @@ export default function EditVehiclePage() {
                   sub="Internal database ID"
                 />
               </div>
-              <div className="flex items-center gap-2 bg-[#F8F6F1]/60 border border-[#EDE8E0] rounded-lg px-4 py-2.5">
-                <span className="text-[10px]">ℹ️</span>
-                <p className="text-[10px] text-[#9C9590]">
+              <div className="flex items-center gap-2 bg-[#F3F6F4]/60 border border-[#E3EAE6] rounded-lg px-4 py-2.5">
+                <span className="text-xs">ℹ️</span>
+                <p className="text-xs text-[#526158]">
                   To change the driver assignment, use the{" "}
                   <button type="button" onClick={() => router.push(`/vehicles/update/${vehicleId}`)}
-                    className="text-[#B8860B] hover:underline">
+                    className="text-brand-accent-foreground hover:underline">
                     Assign Driver
                   </button>{" "}
                   page. Odometer is updated automatically from trip records.
@@ -478,13 +478,13 @@ export default function EditVehiclePage() {
               </button>
               <button
                 type="button" onClick={() => router.back()}
-                className="px-6 py-2.5 rounded-lg text-xs border border-[#E8E2D9] text-[#6B6560]
-                  hover:text-[#1C1917] transition-colors"
+                className="px-6 py-2.5 rounded-lg text-xs border border-[#DCE5E0] text-[#526158]
+                  hover:text-[#17221D] transition-colors"
               >
                 Cancel
               </button>
               {!isDirty && !profileFile && (
-                <span className="text-[10px] text-[#9C9590] ml-1">No changes yet</span>
+                <span className="text-xs text-[#526158] ml-1">No changes yet</span>
               )}
             </div>
 
